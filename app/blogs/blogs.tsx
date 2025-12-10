@@ -1,64 +1,168 @@
 "use client"
-import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { motion } from 'framer-motion';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
+import { Calendar, Clock, ArrowRight } from 'lucide-react';
 
-export default function Blogs({ allPosts, views }: any) {
+interface Post {
+    slug: string;
+    frontmatter: {
+        title: string;
+        publishedAt: string;
+        tag: string;
+        summary: string;
+        imageUrl?: string;
+        isDraft?: string;
+        readingTime?: string;
+    }
+    content: React.ReactElement;
+}
 
-    const searchParams = useSearchParams()
-    const tag = searchParams.get('tag')
-    const filteredPosts = tag ? allPosts.filter((post: any) => post.frontmatter.tag.includes(tag)) : allPosts
+interface BlogsProps {
+    allPosts: Post[];
+}
+
+const fadeIn = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+        opacity: 1,
+        y: 0,
+        transition: { type: "spring", stiffness: 100, damping: 15 }
+    }
+};
+
+const stagger = {
+    hidden: { opacity: 0 },
+    visible: {
+        opacity: 1,
+        transition: {
+            staggerChildren: 0.1
+        }
+    }
+};
+
+const tags = ['all', 'development', 'system-design', 'dsa', 'learn', 'ai', 'entrepreneurship'];
+
+export default function Blogs({ allPosts }: BlogsProps) {
+    const searchParams = useSearchParams();
+    const tag = searchParams.get('tag');
+    const filteredPosts = tag ? allPosts.filter((post) => post.frontmatter.tag.includes(tag)) : allPosts;
 
     return (
-        <div className=' mx-auto pb-8'>
-            <h1 className=" text-start text-4xl font-bold">All Blogs</h1>
-            <div className="px-4 items-center  justify-start my-6 flex flex-row space-x-4 text-sm overflow-x-auto line-clamp-1">
-                <Link
-                    href="/blogs"
-                    className={`${tag === null ? 'text-neutral-300 underline -translate-y-0.5 transform duration-200' : 'text-neutral-500'} hover:text-neutral-400 transition duration-200 hover:underline`}
+        <div className="space-y-12">
+            <motion.div
+                initial="hidden"
+                animate="visible"
+                variants={stagger}
+                className="space-y-4"
+            >
+                <motion.h1
+                    variants={fadeIn}
+                    className="text-3xl md:text-4xl font-bold text-gradient-primary"
                 >
-                    All
-                </Link>
-                <Link
-                    href="/blogs?tag=technical"
-                    className={`${tag === 'technical' ? 'text-neutral-300 underline -translate-y-0.5 transform duration-200' : 'text-neutral-500'} hover:text-neutral-400 transition duration-200 hover:underline`}
-                >
-                    Technical
-                </Link>
-                <Link
-                    href="/blogs?tag=ai"
-                    className={`${tag === 'ai' ? 'text-neutral-300 underline -translate-y-0.5 transform duration-200' : 'text-neutral-500'} hover:text-neutral-400 transition duration-200 hover:underline`}
-                >
-                    Ai
-                </Link>
-                <Link
-                    href="/blogs?tag=personal"
-                    className={`${tag === "personal" ? 'text-neutral-300 underline -translate-y-0.5 transform duration-200' : 'text-neutral-500'} hover:text-neutral-400 transition duration-200 hover:underline`}
-                >
-                    Personal
-                </Link>
-                <Link
-                    href="/blogs?tag=experiments"
-                    className={`${tag === "experiments" ? 'text-neutral-300 underline -translate-y-0.5 transform duration-200' : 'text-neutral-500'} hover:text-neutral-400 transition duration-200 hover:underline`}
-                >
-                    Experiments
-                </Link>
+                    Writing & Thoughts
+                </motion.h1>
 
-            </div>
-            <main className=" justify-center items-start flex flex-col gap-2 text-white">
+                <motion.p
+                    variants={fadeIn}
+                    className="text-muted-foreground max-w-2xl"
+                >
+                    Articles, guides, and reflections on technology, development, and entrepreneurship.
+                    Here I share what I've learned and what I'm thinking about.
+                </motion.p>
+            </motion.div>
 
-                {filteredPosts.map((post: any) => (
-                    <Link href={`/blogs/${post.slug}`} key={post.slug} className="w-full rounded-lg text-start hover:bg-neutral-800 transition duration-150 px-4 py-3 flex justify-between items-center">
-                        <h2 className="text-lg text-neutral-200 font-normal w-[70%]">{post.frontmatter.title}</h2>
-                        <h2 className="w-[10%] text-neutral-500 text-sm">{Intl.NumberFormat('en-US', {
-                            notation: 'compact',
-                        }).format(views[post.slug])}{' '}
-                            {' views'}</h2>
-                        <span className="text-sm text-neutral-500 w-[20%] text-end">
-                            <h2>{new Intl.DateTimeFormat('en-US', { month: 'long', day: 'numeric', year: 'numeric' }).format(new Date(post.frontmatter.publishedAt))}</h2>
-                        </span>
+            <motion.div
+                initial="hidden"
+                animate="visible"
+                variants={fadeIn}
+                className="flex flex-wrap gap-2 py-2"
+            >
+                {tags.map(tagName => (
+                    <Link
+                        key={tagName}
+                        href={tagName === 'all' ? '/blogs' : `/blogs?tag=${tagName}`}
+                        className={`px-4 py-2 rounded-lg text-sm transition-colors ${(!tag && tagName === 'all') || tag === tagName
+                            ? 'bg-primary text-primary-foreground'
+                            : 'bg-card hover:bg-card-hover text-foreground/80 border border-border/50'
+                            }`}
+                    >
+                        {tagName.charAt(0).toUpperCase() + tagName.slice(1)}
                     </Link>
                 ))}
-            </main>
+            </motion.div>
+
+            <motion.div
+                className="grid gap-6"
+                variants={stagger}
+                initial="hidden"
+                animate="visible"
+            >
+                {filteredPosts.length > 0 ? (
+                    filteredPosts.map(post => (
+                        <motion.div
+                            key={post.slug}
+                            variants={fadeIn}
+                            className="group"
+                        >
+                            <Link
+                                href={`/blogs/${post.slug}`}
+                                className="block w-full rounded-xl bg-card hover:bg-card-hover border border-border/50 hover:border-primary/20 card-shadow-hover transition-all duration-300 p-6 space-y-4"
+                            >
+                                <div className="flex flex-wrap gap-2">
+                                    <span
+                                        className="text-xs px-2 py-1 rounded-md bg-primary/10 text-primary"
+                                    >
+                                        {post.frontmatter.tag}
+                                    </span>
+                                </div>
+
+                                <div>
+                                    <h2 className="text-xl font-semibold group-hover:text-gradient-primary transition-colors duration-300 mb-2">
+                                        {post.frontmatter.title}
+                                    </h2>
+
+                                    <p className="text-muted-foreground line-clamp-2">
+                                        {post.frontmatter.summary}
+                                    </p>
+                                </div>
+
+                                <div className="flex items-center gap-4 text-sm text-muted-foreground">
+                                    <div className="flex items-center gap-1.5">
+                                        <Calendar size={14} />
+                                        <span>
+                                            {new Date(post.frontmatter.publishedAt).toLocaleDateString('en-US', {
+                                                month: 'short',
+                                                day: 'numeric',
+                                                year: 'numeric'
+                                            })}
+                                        </span>
+                                    </div>
+
+                                    {post.frontmatter.readingTime && (
+                                        <div className="flex items-center gap-1.5">
+                                            <Clock size={14} />
+                                            <span>{post.frontmatter.readingTime}</span>
+                                        </div>
+                                    )}
+                                </div>
+
+                                <div className="flex items-center pt-2 text-sm font-medium text-primary opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+                                    Read article <ArrowRight size={14} className="ml-1" />
+                                </div>
+                            </Link>
+                        </motion.div>
+                    ))
+                ) : (
+                    <motion.div
+                        variants={fadeIn}
+                        className="text-center py-12"
+                    >
+                        <h3 className="text-xl font-medium mb-2">No articles found</h3>
+                        <p className="text-muted-foreground">Try selecting a different tag or check back later!</p>
+                    </motion.div>
+                )}
+            </motion.div>
         </div>
     )
 }

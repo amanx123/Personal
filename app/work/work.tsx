@@ -1,52 +1,114 @@
 'use client'
 import { useState } from 'react'
+import { motion } from 'framer-motion'
 import Project from "./ProjectCard"
 import { projects } from './projects'
 
-type ProjectType = 'all' | 'open-source' | 'mobile' | 'random' | 'tools' | 'ai'
+type ProjectType = 'all' | 'open-source' | 'mobile' | 'random' | 'tools' | 'ai' | 'web'
+
+const fadeIn = {
+    hidden: { opacity: 0, y: 20 },
+    visible: {
+        opacity: 1,
+        y: 0,
+        transition: { type: "spring", stiffness: 100, damping: 15 }
+    }
+};
+
+const stagger = {
+    hidden: { opacity: 0 },
+    visible: {
+        opacity: 1,
+        transition: {
+            staggerChildren: 0.1
+        }
+    }
+};
+
+const projectFilters = [
+    { value: 'all', label: 'All Projects' },
+    { value: 'web', label: 'Web Apps' },
+    { value: 'mobile', label: 'Mobile Apps' },
+    { value: 'ai', label: 'AI Projects' },
+    { value: 'open-source', label: 'Open Source' },
+    { value: 'tools', label: 'Tools' },
+    { value: 'random', label: 'Random' }
+];
 
 export default function Work() {
     const [filter, setFilter] = useState<ProjectType>('all')
+
     const filteredProjects = projects.filter(project => {
         if (filter === 'all') return true
         return project.type.includes(filter)
     })
+
     return (
-        <div className="mt-16 mx-auto mb-16">
-            <h2 className={`text-5xl font-bold text-white pl-6 pr-32 mt-16 `}>Things I have made trying to put my dent in the universe.</h2>
-            {/* tags for projects */}
-            <div className="text-neutral-500 mt-6 pl-8 w-full">
-                <ul className='flex flex-row gap-6'>
-                    <li className={`hover:underline transition duration-200 cursor-pointer ${filter === 'all' ? 'underline text-neutral-400 -translate-y-0.5 transform duration-200' : ''}`}
-                        onClick={() => setFilter('all')}>All</li>
-                    <li className={`hover:underline transition duration-200 cursor-pointer ${filter === 'open-source' ? 'underline text-neutral-400 -translate-y-0.5 transform duration-200' : ''}`}
-                        onClick={() => setFilter('open-source')}>Open Source</li>
-                    <li className={`hover:underline transition duration-200 cursor-pointer ${filter === 'mobile' ? 'underline text-neutral-400 -translate-y-0.5 transform duration-200' : ''}`}
-                        onClick={() => setFilter('mobile')}>Mobile</li>
-                    <li className={`hover:underline transition duration-200 cursor-pointer ${filter === 'tools' ? 'underline text-neutral-400 -translate-y-0.5 transform duration-200' : ''}`}
-                        onClick={() => setFilter('tools')}>Tools</li>
-                    <li className={`hover:underline transition duration-200 cursor-pointer ${filter === 'ai' ? 'underline text-neutral-400 -translate-y-0.5 transform duration-200' : ''}`}
-                        onClick={() => setFilter('ai')}>Ai</li>
-                    <li className={`hover:underline transition duration-200 cursor-pointer ${filter === 'random' ? 'underline text-neutral-400 -translate-y-0.5 transform duration-200' : ''}`}
-                        onClick={() => setFilter('random')}>Random</li>
-                </ul>
-            </div>
-            <main className={`gap-6 grid grid-cols-2 p-6 mt-2`}>
-                {filteredProjects.map(({ imageUrl, logoUrl, type, demoLink, productionLink, title, description, githubLink = '', summary }: any, idx: any) => (
-                    <Project
-                        key={idx}
-                        type={type}
-                        logoUrl={logoUrl}
-                        imageUrl={imageUrl}
-                        productionLink={productionLink}
-                        title={title}
-                        description={description}
-                        githubLink={githubLink}
-                        demoLink={demoLink}
-                        summary={summary}
-                    />
-                ))}
-            </main>
+        <div className="max-w-5xl mx-auto py-16">
+            <motion.div
+                initial="hidden"
+                animate="visible"
+                variants={stagger}
+                className="space-y-12"
+            >
+                {/* Header */}
+                <div className="space-y-6">
+                    <motion.h1
+                        variants={fadeIn}
+                        className="text-3xl md:text-4xl lg:text-5xl font-bold"
+                    >
+                        <span className="text-gradient-primary">Projects &</span> Work
+                    </motion.h1>
+
+                    <motion.p
+                        variants={fadeIn}
+                        className="text-muted-foreground max-w-2xl"
+                    >
+                        Things I've built trying to put my dent in the universe. These range from web and mobile apps
+                        to AI-powered tools and open-source projects.
+                    </motion.p>
+                </div>
+
+                {/* Filters */}
+                <motion.div
+                    variants={fadeIn}
+                >
+                    <div className="flex flex-wrap gap-2 mb-8">
+                        {projectFilters.map(projectFilter => (
+                            <button
+                                key={projectFilter.value}
+                                onClick={() => setFilter(projectFilter.value as ProjectType)}
+                                className={`px-4 py-2 rounded-lg text-sm transition-colors ${filter === projectFilter.value
+                                        ? 'bg-primary text-primary-foreground'
+                                        : 'bg-card hover:bg-card-hover text-foreground/80 border border-border/50'
+                                    }`}
+                            >
+                                {projectFilter.label}
+                            </button>
+                        ))}
+                    </div>
+                </motion.div>
+
+                {/* Projects Grid */}
+                <motion.div
+                    variants={fadeIn}
+                    className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
+                >
+                    {filteredProjects.length > 0 ? (
+                        filteredProjects.map((project, idx) => (
+                            <Project
+                                key={idx}
+                                project={project}
+                            />
+                        ))
+                    ) : (
+                        <div className="col-span-full text-center py-12">
+                            <h3 className="text-xl font-medium mb-2">No projects found</h3>
+                            <p className="text-muted-foreground">Try selecting a different category</p>
+                        </div>
+                    )}
+                </motion.div>
+            </motion.div>
         </div>
     )
 }

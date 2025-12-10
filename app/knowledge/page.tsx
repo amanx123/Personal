@@ -11,7 +11,7 @@ export async function KnowledgePage() {
     const publishedBlogs = allBlogs.filter((blog) => blog.frontmatter.isDraft === 'false')
 
     return (
-        <div className="text-white mt-16 ml-5">
+        <div className="text-white my-16 ml-5 mx-auto">
             <AllKnowledge allBlogs={publishedBlogs} />
         </div>
     )

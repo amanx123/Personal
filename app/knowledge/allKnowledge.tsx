@@ -9,7 +9,7 @@ export function AllKnowledge({ allBlogs }: any) {
     return (
         <div className="mx-auto">
             <h2 className="font-bold text-4xl text-white">
-                Collection of notes, thoughts, and learnings. Updated regularly.
+                Collection of notes, thoughts and learnings. Updated regularly.
             </h2>
 
             <div className="px-2 items-center justify-start my-6 flex flex-row space-x-4 text-base overflow-x-auto line-clamp-1">
