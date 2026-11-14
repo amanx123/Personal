@@ -2,6 +2,15 @@ export const projects = [
     // ── Work Projects ───────────────────────────────────
     {
         logoUrl: "/zap.svg",
+        imageUrl: "https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe",
+        title: "Build9 Labs",
+        description: "Applied AI engineering studio. Designing bespoke software systems, autonomous AI agents, and enterprise LLM integrations.",
+        productionLink: "/build9",
+        type: ["ai", "web"],
+        summary: "Applied AI engineering studio & software lab. Bespoke AI integrations, autonomous agent workflows, and scalable full-stack products."
+    },
+    {
+        logoUrl: "/zap.svg",
         imageUrl: "https://images.unsplash.com/photo-1550751827-4bd374c3f58b",
         title: "Buildcraft",
         description: "AI-native engine to build and ship production-grade web and mobile apps with elite design aesthetics.",

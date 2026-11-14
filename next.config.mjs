@@ -17,6 +17,30 @@ const nextConfig = {
       },
     ],
   },
+  async redirects() {
+    return [
+      {
+        source: "/agency",
+        destination: "/build9",
+        permanent: true,
+      },
+      {
+        source: "/studio",
+        destination: "/build9",
+        permanent: true,
+      },
+      {
+        source: "/build9-labs",
+        destination: "/build9",
+        permanent: true,
+      },
+      {
+        source: "/labs",
+        destination: "/build9",
+        permanent: true,
+      },
+    ];
+  },
 };
 
 const withMDX = createMDX({

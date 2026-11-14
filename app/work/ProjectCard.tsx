@@ -126,8 +126,8 @@ export default function ProjectCard({ project }: ProjectCardProps) {
               {project.productionLink && (
                 <Link
                   href={project.productionLink}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  target={project.productionLink.startsWith("/") ? undefined : "_blank"}
+                  rel={project.productionLink.startsWith("/") ? undefined : "noopener noreferrer"}
                   className="inline-flex items-center gap-1.5 text-xs font-medium text-background bg-foreground hover:bg-foreground/90 rounded-md px-3.5 py-2 transition-colors"
                 >
                   Visit site

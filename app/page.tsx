@@ -344,8 +344,7 @@ export default function Home() {
             </motion.p>
             <motion.div custom={2} variants={fadeUp}>
               <Link
-                href="https://build9.dev"
-                target="_blank"
+                href="/build9"
                 className="group inline-flex items-center gap-1.5 text-sm text-foreground hover:text-muted-foreground transition-colors"
               >
                 Founder at{" "}
@@ -355,9 +354,9 @@ export default function Home() {
                 <span className="text-muted-foreground/70 text-xs ml-0.5">
                   — engineering studio
                 </span>
-                <ArrowUpRight
+                <ArrowRight
                   size={13}
-                  className="text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                  className="text-muted-foreground transition-transform group-hover:translate-x-0.5"
                 />
               </Link>
             </motion.div>
