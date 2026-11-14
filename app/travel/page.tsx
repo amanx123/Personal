@@ -6,8 +6,8 @@ export const metadata: Metadata = {
 };
 function Travel() {
     return (
-        <div className="text-white mt-20 font-medium text-2xl px-6 text-start">
-            <span>Will update this soon ...</span>
+        <div className="flex items-center justify-center min-h-[50vh] text-muted-foreground">
+            <span>Travel log coming soon...</span>
         </div>
     )
 }

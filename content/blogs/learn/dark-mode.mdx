@@ -1,0 +1,36 @@
+---
+title: "Mastering Dark Mode Design"
+publishedAt: "2024-04-02"
+summary: "A deep dive into creating accessible and beautiful dark types for web applications."
+tag: "UI/UX"
+---
+
+Dark mode isn't just about inverting colors. It's about preserving hierarchy, ensuring contrast, and reducing eye strain.
+
+## The 50 Shades of Gray
+
+Pure black (`#000000`) can be harsh on high-contrast screens. Instead, modern dark modes use dark grays like `#111111` or `#0A0A0A`. This reduces **smearing** on OLED screens and feels softer on the eyes.
+
+### Contrast Ratios
+
+Ensure your text meets WCAG AA standards.
+
+- **Background**: `hsl(0, 0%, 3%)`
+- **Surface**: `hsl(0, 0%, 7%)`
+- **Text**: `hsl(0, 0%, 98%)`
+- **Muted**: `hsl(0, 0%, 60%)`
+
+Here is a link to [Color Contrast Checker](https://webaim.org/resources/contrastchecker/).
+
+## Elevation in Darkness
+
+In light mode, we use shadows to show depth. In dark mode, shadows are less visible. Instead, we use **lightness**. Higher surfaces should be lighter than the background.
+
+| Level | Lightness | Usage |
+|-------|-----------|-------|
+| 0 | 0% | Background |
+| 1 | 5% | Cards |
+| 2 | 8% | Dropdowns |
+| 3 | 12% | Modals |
+
+Design with empathy, and your users will thank you.

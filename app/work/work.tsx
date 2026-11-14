@@ -1,114 +1,121 @@
-'use client'
-import { useState } from 'react'
-import { motion } from 'framer-motion'
-import Project from "./ProjectCard"
-import { projects } from './projects'
+"use client";
 
-type ProjectType = 'all' | 'open-source' | 'mobile' | 'random' | 'tools' | 'ai' | 'web'
+import { useState } from "react";
+import { motion, AnimatePresence } from "framer-motion";
+import Project from "./ProjectCard";
+import { projects } from "./projects";
 
-const fadeIn = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-        opacity: 1,
-        y: 0,
-        transition: { type: "spring", stiffness: 100, damping: 15 }
-    }
+const ease = [0.22, 1, 0.36, 1] as const;
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 8 },
+  visible: (i = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.4, ease, delay: i * 0.05 },
+  }),
 };
 
-const stagger = {
-    hidden: { opacity: 0 },
-    visible: {
-        opacity: 1,
-        transition: {
-            staggerChildren: 0.1
-        }
-    }
-};
+type ProjectType = "all" | "web" | "apps" | "ai" | "oss";
 
-const projectFilters = [
-    { value: 'all', label: 'All Projects' },
-    { value: 'web', label: 'Web Apps' },
-    { value: 'mobile', label: 'Mobile Apps' },
-    { value: 'ai', label: 'AI Projects' },
-    { value: 'open-source', label: 'Open Source' },
-    { value: 'tools', label: 'Tools' },
-    { value: 'random', label: 'Random' }
+const projectFilters: { value: ProjectType; label: string }[] = [
+  { value: "all", label: "All" },
+  { value: "web", label: "Web" },
+  { value: "apps", label: "Apps" },
+  { value: "ai", label: "AI" },
+  { value: "oss", label: "OSS" },
 ];
 
 export default function Work() {
-    const [filter, setFilter] = useState<ProjectType>('all')
+  const [filter, setFilter] = useState<ProjectType>("all");
 
-    const filteredProjects = projects.filter(project => {
-        if (filter === 'all') return true
-        return project.type.includes(filter)
-    })
+  const filteredProjects = projects.filter((project) => {
+    // Exclude projects that are purely "random" (fun) from the main work page.
+    if (filter === "all") return !project.type.includes("random");
+    if (filter === "web") return project.type.includes("web");
+    if (filter === "apps") return project.type.includes("apps");
+    if (filter === "ai") return project.type.includes("ai");
+    if (filter === "oss") return project.type.includes("oss");
+    return false;
+  });
 
-    return (
-        <div className="max-w-5xl mx-auto py-16">
-            <motion.div
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <motion.div initial="hidden" animate="visible" className="space-y-6">
+        <div className="space-y-2">
+          <motion.h1
+            custom={0}
+            variants={fadeUp}
+            className="text-2xl font-semibold tracking-tight text-foreground"
+          >
+            Work
+          </motion.h1>
+          <motion.p
+            custom={1}
+            variants={fadeUp}
+            className="text-sm text-muted-foreground leading-relaxed max-w-lg"
+          >
+            Building startups and products with a focus on simplicity, utility, and craft.
+          </motion.p>
+        </div>
+
+        {/* Filter pills */}
+        <motion.div
+          custom={2}
+          variants={fadeUp}
+          className="flex flex-wrap gap-1.5"
+        >
+          {projectFilters.map((f) => (
+            <button
+              key={f.value}
+              onClick={() => setFilter(f.value)}
+              className={[
+                "px-3 py-1 rounded-md text-xs font-medium transition-all duration-150",
+                filter === f.value
+                  ? "bg-foreground text-background"
+                  : "text-muted-foreground hover:text-foreground bg-secondary/60 hover:bg-secondary",
+              ].join(" ")}
+            >
+              {f.label}
+            </button>
+          ))}
+        </motion.div>
+      </motion.div>
+
+      {/* Grid */}
+      <AnimatePresence mode="wait">
+        <motion.div
+          key={filter}
+          initial={{ opacity: 0, y: 6 }}
+          animate={{ opacity: 1, y: 0 }}
+          exit={{ opacity: 0, y: -4 }}
+          transition={{ duration: 0.25, ease }}
+          className="grid grid-cols-1 sm:grid-cols-2 gap-4"
+        >
+          {filteredProjects.length > 0 ? (
+            filteredProjects.map((project, idx) => (
+              <motion.div
+                key={`${filter}-${project.title}`}
+                custom={idx}
+                variants={fadeUp}
                 initial="hidden"
                 animate="visible"
-                variants={stagger}
-                className="space-y-12"
+              >
+                <Project project={project} />
+              </motion.div>
+            ))
+          ) : (
+            <motion.p
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="col-span-full py-10 text-sm text-muted-foreground"
             >
-                {/* Header */}
-                <div className="space-y-6">
-                    <motion.h1
-                        variants={fadeIn}
-                        className="text-3xl md:text-4xl lg:text-5xl font-bold"
-                    >
-                        <span className="text-gradient-primary">Projects &</span> Work
-                    </motion.h1>
-
-                    <motion.p
-                        variants={fadeIn}
-                        className="text-muted-foreground max-w-2xl"
-                    >
-                        Things I've built trying to put my dent in the universe. These range from web and mobile apps
-                        to AI-powered tools and open-source projects.
-                    </motion.p>
-                </div>
-
-                {/* Filters */}
-                <motion.div
-                    variants={fadeIn}
-                >
-                    <div className="flex flex-wrap gap-2 mb-8">
-                        {projectFilters.map(projectFilter => (
-                            <button
-                                key={projectFilter.value}
-                                onClick={() => setFilter(projectFilter.value as ProjectType)}
-                                className={`px-4 py-2 rounded-lg text-sm transition-colors ${filter === projectFilter.value
-                                        ? 'bg-primary text-primary-foreground'
-                                        : 'bg-card hover:bg-card-hover text-foreground/80 border border-border/50'
-                                    }`}
-                            >
-                                {projectFilter.label}
-                            </button>
-                        ))}
-                    </div>
-                </motion.div>
-
-                {/* Projects Grid */}
-                <motion.div
-                    variants={fadeIn}
-                    className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-                >
-                    {filteredProjects.length > 0 ? (
-                        filteredProjects.map((project, idx) => (
-                            <Project
-                                key={idx}
-                                project={project}
-                            />
-                        ))
-                    ) : (
-                        <div className="col-span-full text-center py-12">
-                            <h3 className="text-xl font-medium mb-2">No projects found</h3>
-                            <p className="text-muted-foreground">Try selecting a different category</p>
-                        </div>
-                    )}
-                </motion.div>
-            </motion.div>
-        </div>
-    )
+              No projects in this category yet.
+            </motion.p>
+          )}
+        </motion.div>
+      </AnimatePresence>
+    </div>
+  );
 }

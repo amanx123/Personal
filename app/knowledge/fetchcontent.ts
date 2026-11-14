@@ -18,12 +18,18 @@ export async function getBlogBySlug(category: string, slug: string) {
     imageUrl?: string;
     tag: string;
     isDraft?: string;
+    readingTime?: string;
   }>({
     source: fileContent,
     options: { parseFrontmatter: true },
   });
+  // Simple reading time calculation
+  const words = fileContent.split(/\s+/g).length;
+  const minutes = Math.ceil(words / 200);
+  const readingTime = `${minutes} min read`;
+
   return {
-    frontmatter,
+    frontmatter: { ...frontmatter, readingTime },
     content,
     slug: path.parse(fileName).name,
   };

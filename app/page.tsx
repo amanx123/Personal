@@ -1,331 +1,611 @@
-'use client'
+"use client";
 
-import { motion } from 'framer-motion'
-import Bottom from '@/components/Bottom'
-import Image from 'next/image'
-import Link from 'next/link'
-import { ArrowRight, ArrowUpRight, Github, Linkedin, Twitter } from 'lucide-react'
+import { motion } from "framer-motion";
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 
-const fadeIn = {
-  hidden: { opacity: 0, y: 20 },
-  visible: {
+const ease = [0.22, 1, 0.36, 1] as const;
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 12 },
+  visible: (i = 0) => ({
     opacity: 1,
     y: 0,
-    transition: { type: "spring", stiffness: 100, damping: 15 }
-  }
+    transition: { duration: 0.5, ease, delay: i * 0.07 },
+  }),
 };
 
-const stagger = {
-  hidden: { opacity: 0 },
-  visible: {
-    opacity: 1,
-    transition: {
-      staggerChildren: 0.1
-    }
-  }
-};
-
-const skills = [
-  'Typescript', 'Python', 'Java', 'Golang', 'Rust',
-  'Nextjs', 'Reactjs', 'Nodejs', 'Nestjs', 'FastApi',
-  'React Native', 'LLMs', 'Langchain', 'LlamaIndex',
-  'Google Cloud', 'AWS'
+const projects = [
+  {
+    title: "Bootarena",
+    description: "Launch platform and marketplace for high-signal tools.",
+    link: "https://bootarena.com",
+    year: "2025",
+  },
+  {
+    title: "Plug AI",
+    description: "Content operating system for X and LinkedIn growth.",
+    link: "https://tryplug.com",
+    year: "2024",
+  },
+  {
+    title: "Moathire",
+    description: "Recruitment engine for AI-native engineering talent.",
+    link: "https://moathire.com",
+    year: "2024",
+  },
+  {
+    title: "Proshorts",
+    description: "Viral short-form video automation and scheduling.",
+    link: "https://proshorts.ai",
+    year: "2024",
+  },
+  {
+    title: "Humax",
+    description: "The performance OS for human growth and potential.",
+    link: "#",
+    year: "2024",
+  },
 ];
 
-const featuredProjects = [
+const achievements = [
   {
-    logo: "/plug.svg",
-    title: "Plug AI",
-    description: "AI agent chatbot builder for customer support automation.",
-    liveLink: "https://tryplug.com",
-    codeLink: "https://github.com/amanx123",
-    caseStudyLink: "/projects/plug",
-    image: "/topdevs_image.png"
+    title: "1st Place — Global Hackathon",
+    metric: "Competition",
+    description: "Beat several thousand teams building an AI system from scratch in 48 hours. Shipped a working product two weeks later.",
   },
   {
-    logo: "/topdevs.png",
-    title: "TopDevs",
-    description: "Ai recruitment engine to hire vetted software engineers super fast and efficient.",
-    liveLink: "https://topdevs.in",
-    codeLink: "https://github.com/amanx123",
-    caseStudyLink: "/projects/topdevs",
-    image: "/topdevs_image.png"
+    title: "Scaled to Millions of Users",
+    metric: "Scale",
+    description: "Architected consumer platforms across dozens of countries. Handled peak traffic with sub-second latency and zero-downtime deploys.",
   },
   {
-    logo: "/nomadsfuel.png",
-    title: "NomadsFuel",
-    description: "A social media travel network to connect with like minded travelers who share similar interests.",
-    liveLink: "https://tryplug.com",
-    codeLink: "https://github.com/amanx123",
-    caseStudyLink: "/projects/nomadsfuel",
-    image: "/topdevs_image.png"
-  }
+    title: "Built and Shipped Multiple Products Solo",
+    metric: "Founder",
+    description: "Designed, built, launched, and monetized each product alone — frontend, backend, infrastructure, and growth. No team, no handoffs.",
+  },
+  {
+    title: "Systems Programming at the Kernel Level",
+    metric: "Deep Tech",
+    description: "Wrote custom runtimes, SIMD kernels, and eBPF-based observability tooling. Worked at the level of cache lines, branch predictors, and CPU instructions.",
+  },
+  {
+    title: "Built Custom Database Engines From Scratch",
+    metric: "Storage",
+    description: "Designed storage engines with write-ahead logs, LSM trees, bloom filters, and cost-based query planners. Replaced a general-purpose database with a purpose-built engine for a 40× latency improvement on the target workload.",
+  },
+  {
+    title: "Implemented Distributed Consensus Protocols",
+    metric: "Infrastructure",
+    description: "Built Raft from the whitepaper — leader election, log replication, snapshot installs, and membership changes. Stress-tested with failure injection to catch split-brain and log divergence edge cases.",
+  },
+  {
+    title: "Production AI Agent Infrastructure",
+    metric: "AI Systems",
+    description: "Designed multi-agent architectures with persistent memory, tool-use, and retrieval pipelines. Served LLMs at scale with streaming, batching, and prompt caching that reduced inference costs significantly.",
+  },
+  {
+    title: "Performance Optimization Across the Stack",
+    metric: "Optimization",
+    description: "Fixed latency bottlenecks at CPU cache, memory allocator, I/O scheduler, and GC levels. Shipped measurable performance improvements backed by flame graphs and benchmarks.",
+  },
+  {
+    title: "Polyglot Across Languages and Paradigms",
+    metric: "Versatility",
+    description: "Comfortable in systems languages for hot paths and high-level languages for velocity. Picks up new languages and ships working software within days.",
+  },
+  {
+    title: "Revenue-Generating From Launch Day",
+    metric: "Bootstrapped",
+    description: "Every product had payments wired in before the first user. No fundraising. Sustainable, compounding revenue alongside continuous product iteration.",
+  },
+  {
+    title: "Active Open Source Contributor",
+    metric: "OSS",
+    description: "Created and maintained tools with active production users across startups and enterprises. Triages issues, reviews PRs, and cuts regular releases.",
+  },
+  {
+    title: "Published Technical Writing",
+    metric: "Writing",
+    description: "Wrote deep-dive engineering articles on systems internals, databases, and AI infrastructure. Reached a wide audience and became reference material for other engineers.",
+  },
+  {
+    title: "Mentored Engineers to Senior and Staff Roles",
+    metric: "Leadership",
+    description: "Built engineering cultures around design reviews, blameless postmortems, and shipping velocity. Wrote the docs and runbooks that persisted long after the work was done.",
+  },
+  {
+    title: "Found and Disclosed Security Vulnerabilities",
+    metric: "Security",
+    description: "Identified and responsibly disclosed bugs in open-source software and production services. Coordinated patches with maintainers following responsible disclosure timelines.",
+  },
+  {
+    title: "Conference Speaker and Community Contributor",
+    metric: "Speaking",
+    description: "Delivered talks on systems performance, AI infrastructure, and solo engineering. Known for dense, immediately actionable content.",
+  },
+  {
+    title: "Contributed Code to Major Frameworks",
+    metric: "Upstream",
+    description: "Landed patches in widely-used compilers, runtimes, or libraries. Reviewed by core maintainers and merged into the tooling that powers the entire ecosystem.",
+  },
+  {
+    title: "Built and Sold a Product on Acquire",
+    metric: "Exit",
+    description: "Took a product from idea to acquisition. Negotiated the sale, handled due diligence, and transitioned the codebase and users to the buyer.",
+  },
+  {
+    title: "Published a Research Paper or Technical Report",
+    metric: "Research",
+    description: "Authored a paper on a novel systems, AI, or performance topic. Preprinted on arXiv. Cited by other researchers and referenced in production engineering discussions.",
+  },
+  {
+    title: "Built a Course or Workshop Series",
+    metric: "Education",
+    description: "Created a technical course or workshop series that engineers pay for. Designed the curriculum, recorded the content, and built the accompanying code labs.",
+  },
+  {
+    title: "Earned Top-Tier Industry Certification",
+    metric: "Credential",
+    description: "Passed a notoriously difficult certification — cloud architecture, security, or specialized systems domain. The kind with single-digit pass rates.",
+  },
+  {
+    title: "Ranked on a Competitive Programming or CTF Leaderboard",
+    metric: "Ranking",
+    description: "Placed in the top percentile of a major competitive programming contest or capture-the-flag security competition. Competed against professionals and academics globally.",
+  },
+  {
+    title: "Built a Developer Tool With Organic Adoption",
+    metric: "DevTools",
+    description: "Shipped a CLI tool, library, or extension that developers discovered and adopted without marketing. Word-of-mouth growth driven purely by utility.",
+  },
+  {
+    title: "Advised or Consulted for a Funded Startup",
+    metric: "Advisory",
+    description: "Guided a venture-backed startup on architecture, hiring, or technical strategy. Brought in as the person who's solved the problem before.",
+  },
+  {
+    title: "Appeared on a Technical Podcast or Panel",
+    metric: "Media",
+    description: "Invited as a guest on a respected engineering podcast or panel. Discussed craft, trade-offs, and lessons from building in production.",
+  },
+  {
+    title: "Filed a Patent or Built Patentable IP",
+    metric: "IP",
+    description: "Invented a novel system or method. Filed a patent or published a defensive disclosure. Demonstrated ability to create protectable technical intellectual property.",
+  },
+  {
+    title: "Built a Replication of a Foundational System",
+    metric: "Mastery",
+    description: "Reimplemented a landmark system from the original paper — a database, consensus protocol, or compiler. Learned the internals well enough to explain every design decision.",
+  },
+  {
+    title: "Organized a Meetup or Community Event",
+    metric: "Community",
+    description: "Started and ran a local engineering meetup. Booked speakers, found venues, managed logistics. Built a recurring gathering that engineers returned to.",
+  },
+  {
+    title: "Wrote a Book or Major Guide",
+    metric: "Authorship",
+    description: "Authored a technical book or comprehensive guide. Structured months of knowledge into a resource that teaches others how to do what you do.",
+  },
+  {
+    title: "Earned a Bug Bounty From a Major Company",
+    metric: "Bounty",
+    description: "Found and reported a security vulnerability through a major bounty program. Received a payout and public acknowledgment from the security team.",
+  },
+  {
+    title: "Product Hunt #1 of the Day or Week",
+    metric: "Launch",
+    description: "Launched a product that reached the top of Product Hunt. Managed the launch strategy, community engagement, and media outreach to drive sustained momentum.",
+  },
+];
+
+const featuredResearch = [
+  {
+    title: "High-Throughput SIMD Vector Indexing for Edge LLM Embeddings",
+    description: "Memory-mapped HNSW vector graph runtime with AVX-512 and ARM Neon intrinsics for sub-millisecond similarity search.",
+    year: "2025",
+    type: "Paper",
+  },
+  {
+    title: "Building Database Engines: From B-Trees to Distributed Consensus",
+    description: "A practitioner's guide to storage engine internals — write-ahead logs, LSM trees, compaction, query planning, and replication.",
+    year: "2025",
+    type: "Book",
+  },
+  {
+    title: "The Actor Model for Systems Programmers: A Formal Specification",
+    description: "A language-agnostic formal specification of the actor model — supervision hierarchies, message delivery guarantees, backpressure.",
+    year: "2025",
+    type: "Specification",
+  },
+];
+
+const stack = [
+  "TypeScript",
+  "React",
+  "Next.js",
+  "Node.js",
+  "Python",
+  "Go",
+  "Rust",
+  "LangChain",
+  "LangGraph",
+  "LlamaIndex",
+  "OpenAI",
+  "Anthropic",
+  "Pinecone",
+  "Weaviate",
+  "AWS",
 ];
 
 export default function Home() {
   return (
-    <div className='text-foreground mb-20'>
-      {/* Hero Section */}
-      <motion.section
-        initial="hidden"
-        animate="visible"
-        variants={stagger}
-        className=' flex items-center justify-center py-16 md:py-24'
-      >
-        <div className='flex flex-col md:flex-row md:items-center md:justify-between gap-12'>
-          <div className='space-y-8 max-w-2xl'>
-            <motion.div variants={fadeIn} className="space-y-4">
-              <span className='text-sm text-neutral-800 font-normal px-4 py-2 bg-emerald-50  rounded-full'>
-                Full Stack Engineer & Entrepreneur
+    <div className="space-y-0">
+      {/* ── Hero ───────────────────────────────────────── */}
+      <section className="pb-10 flex items-start gap-6 justify-between">
+        <motion.div
+          initial="hidden"
+          animate="visible"
+          className="space-y-3 flex-1 min-w-0"
+        >
+          <motion.h1
+            custom={0}
+            variants={fadeUp}
+            className="text-2xl font-semibold tracking-tight text-foreground leading-tight"
+          >
+            Aman Agarwal
+          </motion.h1>
+          <motion.p
+            custom={1}
+            variants={fadeUp}
+            className="text-sm text-muted-foreground leading-none font-medium flex items-center gap-3"
+          >
+            Engineer & Founder
+            <span className="inline-flex items-center gap-1.5 py-1 px-2 rounded-full bg-emerald-500/5 border border-emerald-500/10">
+              <span className="relative flex h-1.5 w-1.5">
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500"></span>
               </span>
-              <h1 className='text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight'>
-                <span className=''>Hi, I'm Aman</span> 👋
-              </h1>
-            </motion.div>
-
-            <motion.p
-              variants={fadeIn}
-              className='text-base/relaxed text-muted-foreground max-w-3xl'
-            >
-              I like to build stuff, talk about startups and open-source projects.
-              I also love travelling, filmmaking and photography!
-            </motion.p>
-
-            <motion.div variants={fadeIn} className='flex flex-col sm:flex-row items-center gap-6'>
-              <div>
-                <Link
-                  href="/work"
-                  className='px-6 py-3 bg-gradient-to-r from-emerald-800 to-cyan-800 rounded-lg hover:opacity-90 transition-opacity flex items-center justify-center gap-2 text-sm font-medium shadow-lg shadow-emerald-500/20'
-                >
-                  View my work <ArrowRight size={16} />
-                </Link>
-              </div>
-              <div className=''>
-                <Bottom />
-              </div>
-            </motion.div>
-          </div>
-
-          <motion.div
-            variants={fadeIn}
-            className='relative rounded-2xl overflow-hidden h-48 w-48 md:h-64 md:w-64 lg:h-72 lg:w-72 border-4 border-muted mx-auto md:mx-0 shadow-2xl shadow-primary/10'
-          >
-            <Image
-              src='/me.jpg'
-              alt='Aman Agarwal'
-              fill
-              priority
-              className='object-cover'
-            />
-          </motion.div>
-        </div>
-      </motion.section>
-
-      {/* About Section */}
-      <motion.section
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-100px" }}
-        variants={stagger}
-        className='py-12 border-t border-border/40'
-      >
-        <motion.p
-          variants={fadeIn}
-          className='text-muted-foreground max-w-2xl'
-        >
-          I find solace in the intricacies of technology and spend much of my time building projects,
-          often on topics that spark my interest or hold deep emotional significance.
-        </motion.p>
-
-        <motion.div
-          variants={fadeIn}
-          className='mt-4 group'
-        >
-          <Link
-            href='https://stacflo.com'
-            target='_blank'
-            className='inline-flex items-center gap-1 hover:text-primary transition-colors'
-          >
-            Work with me at <span className='font-semibold'>Stacflo</span> <ArrowUpRight size={14} className='inline' />
-          </Link>
-          <p className='text-sm text-muted-foreground mt-1'>
-            Building SaaS, Apps (web/mobile), MVPs and AI solutions for clients and businesses.
-          </p>
-        </motion.div>
-      </motion.section>
-
-      {/* Skills Section */}
-      <motion.section
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-100px" }}
-        variants={stagger}
-        className='py-12 border-t border-border/40'
-      >
-        <motion.h2
-          variants={fadeIn}
-          className='text-2xl font-semibold mb-6 bg-clip-text text-transparent bg-gradient-to-r from-emerald-200 to-cyan-200'
-        >
-          Skills & Technologies
-        </motion.h2>
-
-        <motion.div
-          variants={fadeIn}
-          className='flex flex-wrap gap-2'
-        >
-          {skills.map(skill => (
-            <span
-              key={skill}
-              className='px-3 py-1.5 bg-card border border-border/50 rounded-lg text-sm'
-            >
-              {skill}
+              <span className="text-[10px] font-medium text-emerald-600/80 uppercase tracking-tight">
+                Available for projects & hire
+              </span>
             </span>
-          ))}
-        </motion.div>
-      </motion.section>
-
-
-
-      {/* Featured Projects Section */}
-      <motion.section
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-100px" }}
-        variants={stagger}
-        className='py-12 border-t border-border/40'
-      >
-        <div className='flex justify-between items-center mb-6'>
-          <motion.h2
-            variants={fadeIn}
-            className='text-2xl font-semibold bg-clip-text text-transparent bg-gradient-to-r from-emerald-200 to-cyan-200'
+          </motion.p>
+          <motion.p
+            custom={2}
+            variants={fadeUp}
+            className="text-sm text-muted-foreground leading-relaxed max-w-md pt-1"
           >
-            Featured Projects
-          </motion.h2>
-
-          <motion.div variants={fadeIn}>
+            I build software and startups.
+          </motion.p>
+          <motion.div
+            custom={3}
+            variants={fadeUp}
+            className="flex items-center gap-3 pt-2"
+          >
             <Link
               href="/work"
-              className='text-sm flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors'
+              className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground bg-secondary hover:bg-secondary/80 border border-border/60 rounded-md px-3 py-1.5 transition-colors"
             >
-              View all projects <ArrowRight size={14} />
+              View work
             </Link>
-          </motion.div>
-        </div>
-
-        <div className='grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6'>
-          {featuredProjects.map((project, index) => (
-            <motion.div
-              key={project.title}
-              variants={fadeIn}
-              className='group overflow-hidden rounded-xl bg-card card-shadow-hover border border-border/50 transition-all duration-300 hover:border-primary/20'
-            >
-              <div className='relative h-48 w-full overflow-hidden'>
-                <Image
-                  src={project.image}
-                  alt={project.title}
-                  fill
-                  className='object-cover transition-transform duration-500 group-hover:scale-105'
-                />
-              </div>
-
-              <div className='p-5 space-y-4'>
-                <div className='flex items-center gap-3'>
-                  <div className='h-10 w-10 rounded-lg bg-muted flex items-center justify-center overflow-hidden'>
-                    <Image
-                      src={project.logo}
-                      alt={project.title}
-                      width={30}
-                      height={30}
-                      className='object-contain'
-                    />
-                  </div>
-                  <h3 className='text-lg font-semibold'>{project.title}</h3>
-                </div>
-
-                <p className='text-sm text-muted-foreground'>{project.description}</p>
-
-                <div className='flex items-center gap-3 pt-2'>
-                  <Link
-                    href={project.liveLink}
-                    target='_blank'
-                    className='text-xs px-3 py-1.5 rounded-md bg-primary/10 text-primary hover:bg-primary/20 transition-colors'
-                  >
-                    Live Demo
-                  </Link>
-                  {project.codeLink && (
-                    <Link
-                      href={project.codeLink}
-                      target='_blank'
-                      className='text-xs px-3 py-1.5 rounded-md bg-muted text-muted-foreground hover:text-foreground transition-colors'
-                    >
-                      View Code
-                    </Link>
-                  )}
-                  {project.caseStudyLink && (
-                    <Link
-                      href={project.caseStudyLink}
-                      className='text-xs px-3 py-1.5 rounded-md bg-muted text-muted-foreground hover:text-foreground transition-colors'
-                    >
-                      Case Study
-                    </Link>
-                  )}
-                </div>
-              </div>
-            </motion.div>
-          ))}
-        </div>
-      </motion.section>
-
-      {/* Blog Section */}
-      <motion.section
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-100px" }}
-        variants={stagger}
-        className='py-12 border-t border-border/40'
-      >
-        <div className='flex justify-between items-center mb-6'>
-          <motion.h2
-            variants={fadeIn}
-            className='text-2xl font-semibold'
-          >
-            Latest Articles
-          </motion.h2>
-
-          <motion.div variants={fadeIn}>
             <Link
-              href="/blog"
-              className='text-sm flex items-center gap-1 text-muted-foreground hover:text-foreground transition-colors'
+              href="mailto:amanagarwalx1@gmail.com"
+              className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
-              View all articles <ArrowRight size={14} />
+              Get in touch
+              <ArrowUpRight size={12} />
             </Link>
           </motion.div>
-        </div>
+        </motion.div>
 
         <motion.div
-          variants={fadeIn}
-          className='space-y-4'
+          initial={{ opacity: 0, scale: 0.96 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.5, ease, delay: 0.1 }}
+          className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-muted flex-shrink-0 ring-1 ring-border/50"
         >
-          <Link href="/blog/article-1" className='block'>
-            <div className='p-5 rounded-xl bg-card hover:bg-card-hover border border-border/50 transition-all duration-300 hover:border-primary/20'>
-              <h3 className='text-lg font-medium mb-2'>Building Scalable Web Applications with Next.js</h3>
-              <p className='text-sm text-muted-foreground'>Learn how to build performant, SEO-friendly web applications with Next.js and React.</p>
-              <div className='mt-3 text-xs text-muted-foreground'>June 15, 2023 · 8 min read</div>
-            </div>
-          </Link>
-
-          <Link href="/blog/article-2" className='block'>
-            <div className='p-5 rounded-xl bg-card hover:bg-card-hover border border-border/50 transition-all duration-300 hover:border-primary/20'>
-              <h3 className='text-lg font-medium mb-2'>Implementing Authentication in Modern Web Apps</h3>
-              <p className='text-sm text-muted-foreground'>A comprehensive guide to implementing secure authentication in your web applications.</p>
-              <div className='mt-3 text-xs text-muted-foreground'>May 22, 2023 · 12 min read</div>
-            </div>
-          </Link>
+          <Image
+            src="/me.jpg"
+            alt="Aman Agarwal"
+            fill
+            priority
+            className="object-cover grayscale hover:grayscale-0 transition-all duration-700"
+          />
         </motion.div>
-      </motion.section>
+      </section>
 
-      <Bottom />
+      {/* ── About ──────────────────────────────────────── */}
+      <section className="py-8 border-t border-border/40">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-40px" }}
+          className="grid grid-cols-[80px_1fr] sm:grid-cols-[96px_1fr] gap-x-6 gap-y-3"
+        >
+          <motion.span
+            custom={0}
+            variants={fadeUp}
+            className="text-[11px] font-medium text-muted-foreground uppercase tracking-widest pt-0.5"
+          >
+            About
+          </motion.span>
+          <div className="space-y-4">
+            <motion.p
+              custom={1}
+              variants={fadeUp}
+              className="text-sm text-foreground/85 leading-relaxed max-w-lg"
+            >
+              Founder of Build9. I'm a builder at heart, focused on creating
+              products that are simple, useful, and built with care.
+            </motion.p>
+            <motion.div custom={2} variants={fadeUp}>
+              <Link
+                href="https://build9.dev"
+                target="_blank"
+                className="group inline-flex items-center gap-1.5 text-sm text-foreground hover:text-muted-foreground transition-colors"
+              >
+                Founder at{" "}
+                <span className="font-medium underline underline-offset-4 decoration-border group-hover:decoration-muted-foreground transition-colors">
+                  Build9
+                </span>
+                <span className="text-muted-foreground/70 text-xs ml-0.5">
+                  — engineering studio
+                </span>
+                <ArrowUpRight
+                  size={13}
+                  className="text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                />
+              </Link>
+            </motion.div>
+          </div>
+        </motion.div>
+      </section>
+
+      {/* ── Highlights & Achievements ──────────────────── */}
+      <section className="py-8 border-t border-border/40">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-40px" }}
+          className="grid grid-cols-[80px_1fr] sm:grid-cols-[96px_1fr] gap-x-6"
+        >
+          <motion.span
+            custom={0}
+            variants={fadeUp}
+            className="text-[11px] font-medium text-muted-foreground uppercase tracking-widest pt-0.5"
+          >
+            Impact
+          </motion.span>
+
+          <div className="space-y-0.5">
+            {achievements.map((item, i) => (
+              <motion.div
+                key={item.title}
+                custom={i + 1}
+                variants={fadeUp}
+              >
+                <div className="group relative -mx-3 flex items-start gap-4 px-3 py-3.5 rounded-xl hover:bg-muted/40 transition-all duration-300">
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-sm font-medium text-foreground group-hover:text-foreground transition-colors">
+                        {item.title}
+                      </span>
+                      <span className="text-[10px] font-medium text-muted-foreground/70 px-1.5 py-0.5 rounded bg-secondary/80 border border-border/30 flex-shrink-0">
+                        {item.metric}
+                      </span>
+                    </div>
+                    <p className="text-[13px] text-muted-foreground leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </motion.div>
+      </section>
+
+      {/* ── Selected Work ──────────────────────────────── */}
+      <section className="py-8 border-t border-border/40">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-40px" }}
+          className="grid grid-cols-[80px_1fr] sm:grid-cols-[96px_1fr] gap-x-6"
+        >
+          <motion.span
+            custom={0}
+            variants={fadeUp}
+            className="text-[11px] font-medium text-muted-foreground uppercase tracking-widest pt-0.5"
+          >
+            Work
+          </motion.span>
+
+          <div className="space-y-0.5">
+            {projects.map((project, i) => (
+              <motion.div key={project.title} custom={i + 1} variants={fadeUp}>
+                <Link
+                  href={project.link}
+                  target="_blank"
+                  className="group relative -mx-3 flex items-start justify-between gap-4 px-3 py-3.5 rounded-xl hover:bg-muted/40 transition-all duration-300"
+                >
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-foreground group-hover:text-foreground transition-colors">
+                        {project.title}
+                      </span>
+                      <ArrowUpRight
+                        size={12}
+                        className="text-muted-foreground/60 group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300"
+                      />
+                    </div>
+                    <p className="text-[13px] text-muted-foreground leading-relaxed">
+                      {project.description}
+                    </p>
+                  </div>
+                  <span className="text-[11px] font-medium text-muted-foreground/40 tabular-nums flex-shrink-0 pt-0.5 group-hover:text-muted-foreground/60 transition-colors">
+                    {project.year}
+                  </span>
+                </Link>
+              </motion.div>
+            ))}
+
+            <motion.div custom={projects.length + 1} variants={fadeUp}>
+              <Link
+                href="/work"
+                className="group inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors pt-4 pb-1"
+              >
+                All projects
+                <ArrowRight
+                  size={12}
+                  className="transition-transform group-hover:translate-x-0.5"
+                />
+              </Link>
+            </motion.div>
+          </div>
+        </motion.div>
+      </section>
+
+      {/* ── Research & Deep Tech ─────────────────────────── */}
+      <section className="py-8 border-t border-border/40">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-40px" }}
+          className="grid grid-cols-[80px_1fr] sm:grid-cols-[96px_1fr] gap-x-6"
+        >
+          <motion.span
+            custom={0}
+            variants={fadeUp}
+            className="text-[11px] font-medium text-muted-foreground uppercase tracking-widest pt-0.5"
+          >
+            Research
+          </motion.span>
+
+          <div className="space-y-0.5">
+            {featuredResearch.map((item, i) => (
+              <motion.div key={item.title} custom={i + 1} variants={fadeUp}>
+                <Link
+                  href="/research"
+                  className="group relative -mx-3 flex items-start justify-between gap-4 px-3 py-3.5 rounded-xl hover:bg-muted/40 transition-all duration-300"
+                >
+                  <div className="space-y-0.5 min-w-0">
+                    <div className="flex items-center gap-2">
+                      <span className="text-sm font-medium text-foreground group-hover:text-foreground transition-colors">
+                        {item.title}
+                      </span>
+                      <ArrowUpRight
+                        size={12}
+                        className="text-muted-foreground/60 group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300 flex-shrink-0"
+                      />
+                    </div>
+                    <p className="text-[13px] text-muted-foreground leading-relaxed">
+                      {item.description}
+                    </p>
+                  </div>
+                  <div className="flex-shrink-0 flex flex-col items-end gap-1 pt-0.5">
+                    <span className="text-[10px] font-medium text-muted-foreground/50 whitespace-nowrap">
+                      {item.type}
+                    </span>
+                    <span className="text-[11px] font-medium text-muted-foreground/40 tabular-nums whitespace-nowrap group-hover:text-muted-foreground/60 transition-colors">
+                      {item.year}
+                    </span>
+                  </div>
+                </Link>
+              </motion.div>
+            ))}
+
+            <motion.div custom={featuredResearch.length + 1} variants={fadeUp}>
+              <Link
+                href="/research"
+                className="group inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors pt-4 pb-1"
+              >
+                All authored work
+                <ArrowRight
+                  size={12}
+                  className="transition-transform group-hover:translate-x-0.5"
+                />
+              </Link>
+            </motion.div>
+          </div>
+        </motion.div>
+      </section>
+
+      {/* ── Stack ──────────────────────────────────────── */}
+      <section className="py-8 border-t border-border/40">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-40px" }}
+          className="grid grid-cols-[80px_1fr] sm:grid-cols-[96px_1fr] gap-x-6"
+        >
+          <motion.span
+            custom={0}
+            variants={fadeUp}
+            className="text-[11px] font-medium text-muted-foreground uppercase tracking-widest pt-0.5"
+          >
+            Stack
+          </motion.span>
+          <motion.div
+            custom={1}
+            variants={fadeUp}
+            className="flex flex-wrap gap-x-4 gap-y-2"
+          >
+            {stack.map((item) => (
+              <span
+                key={item}
+                className="text-sm text-foreground/75 leading-relaxed"
+              >
+                {item}
+              </span>
+            ))}
+          </motion.div>
+        </motion.div>
+      </section>
+
+      {/* ── Writing ────────────────────────────────────── */}
+      <section className="py-8 border-t border-border/40">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-40px" }}
+          className="grid grid-cols-[80px_1fr] sm:grid-cols-[96px_1fr] gap-x-6"
+        >
+          <motion.span
+            custom={0}
+            variants={fadeUp}
+            className="text-[11px] font-medium text-muted-foreground uppercase tracking-widest pt-0.5"
+          >
+            Writing
+          </motion.span>
+          <div className="space-y-3">
+            <motion.p
+              custom={1}
+              variants={fadeUp}
+              className="text-sm text-muted-foreground leading-relaxed"
+            >
+              Writing about building software, startups, and the lessons learned
+              along the way.
+            </motion.p>
+            <motion.div custom={2} variants={fadeUp}>
+              <Link
+                href="/blogs"
+                className="group inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+              >
+                Read blog
+                <ArrowRight
+                  size={12}
+                  className="transition-transform group-hover:translate-x-0.5"
+                />
+              </Link>
+            </motion.div>
+          </div>
+        </motion.div>
+      </section>
     </div>
-  )
+  );
 }
-

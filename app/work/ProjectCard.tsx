@@ -1,195 +1,153 @@
-'use client'
-import { useState } from "react"
-import { Quicksand } from "next/font/google"
-import Image from "next/image"
-import Link from "next/link"
-import Modal from 'react-modal'
-import { ArrowUpRight, X } from "lucide-react"
-import { motion } from 'framer-motion'
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { ArrowUpRight } from "lucide-react";
+import {
+  Dialog,
+  DialogContent,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 
 interface ProjectCardProps {
-    project: {
-        logoUrl: string;
-        imageUrl: string;
-        title: string;
-        description: string;
-        type: string[];
-        summary: string;
-        productionLink?: string;
-        demoLink?: string;
-        githubLink?: string;
-    }
+  project: {
+    logoUrl: string;
+    imageUrl: string;
+    title: string;
+    description: string;
+    type: string[];
+    summary: string;
+    productionLink?: string;
+    demoLink?: string;
+    githubLink?: string;
+  };
 }
 
-const quicksand = Quicksand({ subsets: ['latin'], display: 'swap', variable: '--font-quicksand', })
-
 export default function ProjectCard({ project }: ProjectCardProps) {
-    const [isModalOpen, setIsModalOpen] = useState(false)
-
-    function openModal() {
-        setIsModalOpen(true)
-    }
-
-    function closeModal() {
-        setIsModalOpen(false)
-    }
-
-    return (
-        <motion.div
-            whileHover={{ y: -8 }}
-            className="group relative overflow-hidden rounded-xl bg-card card-shadow-hover hover:border-primary/20 border border-border/50 transition-all duration-300"
+  return (
+    <Dialog>
+      <DialogTrigger asChild>
+        <div
+          role="button"
+          tabIndex={0}
+          className="group h-full cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-ring rounded-xl"
         >
-            <div
-                className="p-6 space-y-4 cursor-pointer h-full flex flex-col"
-                onClick={openModal}
-            >
-                {/* Logo and Title */}
-                <div className="flex items-center space-x-4">
-                    <div className="relative h-12 w-12 rounded-lg bg-muted flex items-center justify-center overflow-hidden">
-                        <Image
-                            src={project?.logoUrl}
-                            alt={project?.title}
-                            fill
-                            className="object-cover rounded-lg group-hover:scale-110 transition-transform duration-300"
-                        />
-                    </div>
-                    <h3 className="text-xl font-semibold text-foreground">{project?.title}</h3>
-                </div>
-
-                {/* Description */}
-                <p className="text-muted-foreground text-sm flex-grow">{project?.description}</p>
-
-                {/* Tags */}
-                <div className="flex flex-wrap gap-2">
-                    {project?.type?.map(tag => (
-                        <span
-                            key={tag}
-                            className="text-xs px-3 py-1 rounded-full bg-muted text-muted-foreground border border-border/50"
-                        >
-                            {tag}
-                        </span>
-                    ))}
-                </div>
-
-                {/* Links */}
-                {(project?.productionLink || project?.githubLink) && (
-                    <div className="flex items-center pt-2 space-x-3 text-sm opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                        {project?.productionLink && (
-                            <Link
-                                href={project.productionLink}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-primary hover:underline"
-                                onClick={(e) => e.stopPropagation()}
-                            >
-                                Live <ArrowUpRight size={14} />
-                            </Link>
-                        )}
-                        {project?.githubLink && (
-                            <Link
-                                href={project.githubLink}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 text-foreground/70 hover:text-foreground"
-                                onClick={(e) => e.stopPropagation()}
-                            >
-                                Code <ArrowUpRight size={14} />
-                            </Link>
-                        )}
-                    </div>
-                )}
+          <div className="relative h-full flex flex-col gap-4 rounded-xl border border-border/40 bg-card/30 p-5 transition-all duration-200 hover:border-border/70 hover:bg-secondary/30">
+            {/* Top row */}
+            <div className="flex items-start justify-between gap-3">
+              <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-muted flex-shrink-0 border border-border/20">
+                <Image
+                  src={project.logoUrl}
+                  alt={project.title}
+                  fill
+                  className="object-cover"
+                />
+              </div>
+              <ArrowUpRight
+                size={14}
+                className="text-muted-foreground opacity-0 group-hover:opacity-60 transition-opacity mt-0.5"
+              />
             </div>
 
-            {/* Gradient border effect */}
-            <div className="absolute bottom-0 left-0 right-0 h-1 bg-gradient-primary transform scale-x-0 group-hover:scale-x-100 transition-transform duration-500 ease-in-out" />
+            {/* Content */}
+            <div className="flex flex-col gap-1.5 flex-grow">
+              <h3 className="text-sm font-semibold text-foreground leading-snug">
+                {project.title}
+              </h3>
+              <p className="text-xs text-muted-foreground leading-relaxed line-clamp-3">
+                {project.description}
+              </p>
+            </div>
 
-            {/* Modal */}
-            <Modal
-                isOpen={isModalOpen}
-                onRequestClose={closeModal}
-                className="outline-none"
-                style={{
-                    overlay: {
-                        backgroundColor: 'rgba(0, 0, 0, 0.75)',
-                        backdropFilter: 'blur(8px)',
-                        zIndex: 50,
-                    },
-                    content: {
-                        maxWidth: '750px',
-                        height: 'auto',
-                        maxHeight: '85vh',
-                        margin: 'auto',
-                        padding: '2rem',
-                        overflow: 'auto',
-                        backgroundColor: 'hsl(var(--card))',
-                        color: 'hsl(var(--card-foreground))',
-                        borderRadius: 'var(--radius)',
-                        border: '1px solid hsl(var(--border))',
-                        boxShadow: '0 25px 50px -12px rgba(0, 0, 0, 0.25)'
-                    },
-                }}
-            >
-                <div className="flex justify-between items-center mb-4">
-                    <h2 className="text-2xl font-semibold">{project?.title}</h2>
-                    <button
-                        className="p-1 rounded-full hover:bg-muted transition-colors"
-                        onClick={closeModal}
-                    >
-                        <X size={20} />
-                    </button>
-                </div>
+            {/* Tags */}
+            <div className="flex flex-wrap gap-1.5 pt-1">
+              {project.type
+                .filter((tag) => tag !== "random")
+                .slice(0, 2)
+                .map((tag) => (
+                  <span
+                    key={tag}
+                    className="text-[10px] uppercase tracking-wider font-medium px-2 py-0.5 rounded-md bg-muted/80 text-muted-foreground/70"
+                  >
+                    {tag}
+                  </span>
+                ))}
+            </div>
+          </div>
+        </div>
+      </DialogTrigger>
 
-                {project?.imageUrl && (
-                    <div className="relative w-full h-64 mb-6 rounded-lg overflow-hidden">
-                        <Image
-                            src={project.imageUrl}
-                            alt={project.title}
-                            fill
-                            className="object-cover"
-                        />
-                    </div>
-                )}
+      <DialogContent className="max-w-lg border-border/50 bg-background p-0 overflow-hidden">
+        {/* Project image */}
+        {project.imageUrl && (
+          <div className="relative aspect-[16/7] w-full overflow-hidden bg-muted border-b border-border/30">
+            <Image
+              src={project.imageUrl}
+              alt={project.title}
+              fill
+              className="object-cover opacity-90"
+            />
+          </div>
+        )}
 
-                <div className="space-y-4">
-                    <div className="flex flex-wrap gap-2">
-                        {project?.type?.map(tag => (
-                            <span
-                                key={tag}
-                                className="text-xs px-3 py-1 rounded-full bg-muted text-muted-foreground"
-                            >
-                                {tag}
-                            </span>
-                        ))}
-                    </div>
+        <div className="p-6 space-y-5">
+          <DialogHeader>
+            <div className="flex items-center gap-3">
+              <div className="relative w-10 h-10 rounded-lg overflow-hidden bg-muted flex-shrink-0 border border-border/20">
+                <Image
+                  src={project.logoUrl}
+                  alt={project.title}
+                  fill
+                  className="object-cover"
+                />
+              </div>
+              <div>
+                <DialogTitle className="text-base font-semibold text-foreground leading-none">
+                  {project.title}
+                </DialogTitle>
+                <p className="text-xs text-muted-foreground mt-1">
+                  {project.type
+                    .filter((tag) => tag !== "random")
+                    .join(" · ")}
+                </p>
+              </div>
+            </div>
+          </DialogHeader>
 
-                    <p className="text-muted-foreground">
-                        {project?.summary || project?.description}
-                    </p>
+          <p className="text-sm text-muted-foreground leading-relaxed">
+            {project.summary || project.description}
+          </p>
 
-                    <div className="flex gap-4 pt-2">
-                        {project?.productionLink && (
-                            <Link
-                                href={project.productionLink}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="px-4 py-2 rounded-md bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
-                            >
-                                View Live Project
-                            </Link>
-                        )}
-                        {project?.githubLink && (
-                            <Link
-                                href={project.githubLink}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="px-4 py-2 rounded-md bg-muted text-foreground hover:bg-muted/70 transition-colors"
-                            >
-                                View Code
-                            </Link>
-                        )}
-                    </div>
-                </div>
-            </Modal>
-        </motion.div>
-    )
+          {/* Links */}
+          {(project.productionLink || project.githubLink) && (
+            <div className="flex flex-wrap gap-2 pt-1">
+              {project.productionLink && (
+                <Link
+                  href={project.productionLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-background bg-foreground hover:bg-foreground/90 rounded-md px-3.5 py-2 transition-colors"
+                >
+                  Visit site
+                  <ArrowUpRight size={12} />
+                </Link>
+              )}
+              {project.githubLink && (
+                <Link
+                  href={project.githubLink}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground bg-secondary hover:bg-secondary/80 border border-border/50 rounded-md px-3.5 py-2 transition-colors"
+                >
+                  View source
+                </Link>
+              )}
+            </div>
+          )}
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
 }

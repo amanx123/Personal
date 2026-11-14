@@ -1,168 +1,204 @@
-"use client"
-import { motion } from 'framer-motion';
-import Link from 'next/link';
-import { useSearchParams } from 'next/navigation';
-import { Calendar, Clock, ArrowRight } from 'lucide-react';
+"use client";
+
+import { motion } from "framer-motion";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { ArrowRight } from "lucide-react";
 
 interface Post {
-    slug: string;
-    frontmatter: {
-        title: string;
-        publishedAt: string;
-        tag: string;
-        summary: string;
-        imageUrl?: string;
-        isDraft?: string;
-        readingTime?: string;
-    }
-    content: React.ReactElement;
+  slug: string;
+  frontmatter: {
+    title: string;
+    publishedAt: string;
+    tag: string;
+    summary: string;
+    imageUrl?: string;
+    isDraft?: string;
+    readingTime?: string;
+  };
+  content: React.ReactElement;
 }
 
 interface BlogsProps {
-    allPosts: Post[];
+  allPosts: Post[];
 }
 
-const fadeIn = {
-    hidden: { opacity: 0, y: 20 },
-    visible: {
-        opacity: 1,
-        y: 0,
-        transition: { type: "spring", stiffness: 100, damping: 15 }
-    }
+const ease = [0.22, 1, 0.36, 1] as const;
+
+const fadeUp = {
+  hidden: { opacity: 0, y: 8 },
+  visible: (i = 0) => ({
+    opacity: 1,
+    y: 0,
+    transition: { duration: 0.4, ease, delay: i * 0.05 },
+  }),
 };
 
-const stagger = {
-    hidden: { opacity: 0 },
-    visible: {
-        opacity: 1,
-        transition: {
-            staggerChildren: 0.1
-        }
-    }
-};
-
-const tags = ['all', 'development', 'system-design', 'dsa', 'learn', 'ai', 'entrepreneurship'];
+const tags = [
+  "all",
+  "engineering",
+  "ai",
+  "distributed systems",
+  "web3",
+  "personal",
+];
 
 export default function Blogs({ allPosts }: BlogsProps) {
-    const searchParams = useSearchParams();
-    const tag = searchParams.get('tag');
-    const filteredPosts = tag ? allPosts.filter((post) => post.frontmatter.tag.includes(tag)) : allPosts;
+  const searchParams = useSearchParams();
+  const tag = searchParams.get("tag") || "all";
 
-    return (
-        <div className="space-y-12">
-            <motion.div
-                initial="hidden"
-                animate="visible"
-                variants={stagger}
-                className="space-y-4"
-            >
-                <motion.h1
-                    variants={fadeIn}
-                    className="text-3xl md:text-4xl font-bold text-gradient-primary"
-                >
-                    Writing & Thoughts
-                </motion.h1>
+  const filteredPosts =
+    tag === "all"
+      ? allPosts
+      : allPosts.filter((post) => {
+          const postTag = post.frontmatter.tag.toLowerCase();
+          if (tag === "engineering") {
+            return (
+              postTag.includes("development") ||
+              postTag.includes("system-design") ||
+              postTag.includes("dsa") ||
+              postTag.includes("web3") ||
+              postTag.includes("design") ||
+              postTag.includes("ui/ux")
+            );
+          }
+          if (tag === "ai") return postTag.includes("ai");
+          if (tag === "distributed systems") {
+            return (
+              postTag.includes("distributed") ||
+              postTag.includes("systems") ||
+              postTag.includes("system-design")
+            );
+          }
+          if (tag === "personal") {
+            return (
+              postTag.includes("personal") ||
+              postTag.includes("entrepreneurship") ||
+              postTag.includes("learn")
+            );
+          }
+          if (tag === "web3") {
+            return postTag.includes("web3");
+          }
+          return false;
+        });
 
-                <motion.p
-                    variants={fadeIn}
-                    className="text-muted-foreground max-w-2xl"
-                >
-                    Articles, guides, and reflections on technology, development, and entrepreneurship.
-                    Here I share what I've learned and what I'm thinking about.
-                </motion.p>
-            </motion.div>
-
-            <motion.div
-                initial="hidden"
-                animate="visible"
-                variants={fadeIn}
-                className="flex flex-wrap gap-2 py-2"
-            >
-                {tags.map(tagName => (
-                    <Link
-                        key={tagName}
-                        href={tagName === 'all' ? '/blogs' : `/blogs?tag=${tagName}`}
-                        className={`px-4 py-2 rounded-lg text-sm transition-colors ${(!tag && tagName === 'all') || tag === tagName
-                            ? 'bg-primary text-primary-foreground'
-                            : 'bg-card hover:bg-card-hover text-foreground/80 border border-border/50'
-                            }`}
-                    >
-                        {tagName.charAt(0).toUpperCase() + tagName.slice(1)}
-                    </Link>
-                ))}
-            </motion.div>
-
-            <motion.div
-                className="grid gap-6"
-                variants={stagger}
-                initial="hidden"
-                animate="visible"
-            >
-                {filteredPosts.length > 0 ? (
-                    filteredPosts.map(post => (
-                        <motion.div
-                            key={post.slug}
-                            variants={fadeIn}
-                            className="group"
-                        >
-                            <Link
-                                href={`/blogs/${post.slug}`}
-                                className="block w-full rounded-xl bg-card hover:bg-card-hover border border-border/50 hover:border-primary/20 card-shadow-hover transition-all duration-300 p-6 space-y-4"
-                            >
-                                <div className="flex flex-wrap gap-2">
-                                    <span
-                                        className="text-xs px-2 py-1 rounded-md bg-primary/10 text-primary"
-                                    >
-                                        {post.frontmatter.tag}
-                                    </span>
-                                </div>
-
-                                <div>
-                                    <h2 className="text-xl font-semibold group-hover:text-gradient-primary transition-colors duration-300 mb-2">
-                                        {post.frontmatter.title}
-                                    </h2>
-
-                                    <p className="text-muted-foreground line-clamp-2">
-                                        {post.frontmatter.summary}
-                                    </p>
-                                </div>
-
-                                <div className="flex items-center gap-4 text-sm text-muted-foreground">
-                                    <div className="flex items-center gap-1.5">
-                                        <Calendar size={14} />
-                                        <span>
-                                            {new Date(post.frontmatter.publishedAt).toLocaleDateString('en-US', {
-                                                month: 'short',
-                                                day: 'numeric',
-                                                year: 'numeric'
-                                            })}
-                                        </span>
-                                    </div>
-
-                                    {post.frontmatter.readingTime && (
-                                        <div className="flex items-center gap-1.5">
-                                            <Clock size={14} />
-                                            <span>{post.frontmatter.readingTime}</span>
-                                        </div>
-                                    )}
-                                </div>
-
-                                <div className="flex items-center pt-2 text-sm font-medium text-primary opacity-0 group-hover:opacity-100 transition-opacity duration-300">
-                                    Read article <ArrowRight size={14} className="ml-1" />
-                                </div>
-                            </Link>
-                        </motion.div>
-                    ))
-                ) : (
-                    <motion.div
-                        variants={fadeIn}
-                        className="text-center py-12"
-                    >
-                        <h3 className="text-xl font-medium mb-2">No articles found</h3>
-                        <p className="text-muted-foreground">Try selecting a different tag or check back later!</p>
-                    </motion.div>
-                )}
-            </motion.div>
+  return (
+    <div className="space-y-8">
+      {/* Header */}
+      <motion.div initial="hidden" animate="visible" className="space-y-5">
+        <div className="space-y-2">
+          <motion.h1
+            custom={0}
+            variants={fadeUp}
+            className="text-2xl font-semibold tracking-tight text-foreground"
+          >
+            Writing
+          </motion.h1>
+          <motion.p
+            custom={1}
+            variants={fadeUp}
+            className="text-sm text-muted-foreground leading-relaxed"
+          >
+            Thoughts on engineering, building startups, and software craft.
+          </motion.p>
         </div>
-    )
+
+        {/* Tag filter */}
+        <motion.div
+          custom={2}
+          variants={fadeUp}
+          className="flex flex-wrap gap-1.5"
+        >
+          {tags.map((t) => (
+            <Link
+              key={t}
+              href={t === "all" ? "/blogs" : `/blogs?tag=${t}`}
+              className={[
+                "px-3 py-1 rounded-md text-xs font-medium transition-all duration-150",
+                tag === t
+                  ? "bg-foreground text-background"
+                  : "text-muted-foreground hover:text-foreground bg-secondary/60 hover:bg-secondary",
+              ].join(" ")}
+            >
+              {t === "ai"
+                ? "AI"
+                : t === "all"
+                  ? "All"
+                  : t
+                      .split(" ")
+                      .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+                      .join(" ")}
+            </Link>
+          ))}
+        </motion.div>
+      </motion.div>
+
+      {/* Posts list */}
+      <motion.div
+        initial="hidden"
+        animate="visible"
+        className="divide-y divide-border/30"
+      >
+        {filteredPosts.length > 0 ? (
+          filteredPosts.map((post, i) => (
+            <motion.div key={post.slug} custom={i} variants={fadeUp}>
+              <Link
+                href={`/blogs/${post.slug}`}
+                className="group flex items-start justify-between gap-6 py-4"
+              >
+                <div className="space-y-1 min-w-0">
+                  <p className="text-sm font-medium text-foreground group-hover:text-muted-foreground transition-colors leading-snug">
+                    {post.frontmatter.title}
+                  </p>
+                  {post.frontmatter.summary && (
+                    <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2 max-w-lg">
+                      {post.frontmatter.summary}
+                    </p>
+                  )}
+                </div>
+                <div className="flex-shrink-0 flex flex-col items-end gap-1 pt-0.5">
+                  <span className="text-[11px] text-muted-foreground/60 tabular-nums whitespace-nowrap">
+                    {new Date(post.frontmatter.publishedAt).toLocaleDateString(
+                      "en-US",
+                      {
+                        month: "short",
+                        day: "numeric",
+                        year: "numeric",
+                      },
+                    )}
+                  </span>
+                  {post.frontmatter.readingTime && (
+                    <span className="text-[10px] text-muted-foreground/40 whitespace-nowrap">
+                      {post.frontmatter.readingTime}
+                    </span>
+                  )}
+                </div>
+              </Link>
+            </motion.div>
+          ))
+        ) : (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            className="py-12"
+          >
+            <p className="text-sm text-muted-foreground">
+              No posts in this category yet.
+            </p>
+            <Link
+              href="/blogs"
+              className="group inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors mt-3"
+            >
+              View all posts
+              <ArrowRight
+                size={12}
+                className="transition-transform group-hover:translate-x-0.5"
+              />
+            </Link>
+          </motion.div>
+        )}
+      </motion.div>
+    </div>
+  );
 }

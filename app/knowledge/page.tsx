@@ -1,20 +1,17 @@
-
-import { Metadata } from 'next';
-import AllKnowledge from './allKnowledge';
-import { getAllBlogs } from './fetchcontent';
+import { Metadata } from "next";
+import AllKnowledge from "./allKnowledge";
+import { getAllBlogs } from "./fetchcontent";
 
 export const metadata: Metadata = {
-    title: 'Knowledge | Aman Agarwal',
+  title: "Knowledge | Aman Agarwal",
+  description: "Notes, learnings, and things I find worth remembering.",
 };
-export async function KnowledgePage() {
-    const allBlogs = await getAllBlogs()
-    const publishedBlogs = allBlogs.filter((blog) => blog.frontmatter.isDraft === 'false')
 
-    return (
-        <div className="text-white my-16 ml-5 mx-auto">
-            <AllKnowledge allBlogs={publishedBlogs} />
-        </div>
-    )
+export default async function KnowledgePage() {
+  const allBlogs = await getAllBlogs();
+  const publishedBlogs = allBlogs.filter(
+    (blog) => blog.frontmatter.isDraft === "false",
+  );
+
+  return <AllKnowledge allBlogs={publishedBlogs} />;
 }
-
-export default KnowledgePage
