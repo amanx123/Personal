@@ -293,13 +293,6 @@ export default function Home() {
               View work
             </Link>
             <Link
-              href="/build9"
-              className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
-            >
-              Build9 Labs
-              <ArrowRight size={12} />
-            </Link>
-            <Link
               href="mailto:amanagarwalx1@gmail.com"
               className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
             >
@@ -346,24 +339,25 @@ export default function Home() {
               variants={fadeUp}
               className="text-sm text-foreground/85 leading-relaxed max-w-lg"
             >
-              Founder of Build9 Labs. I'm a builder at heart, focused on creating
+              Founder of Build9. I'm a builder at heart, focused on creating
               products that are simple, useful, and built with care.
             </motion.p>
             <motion.div custom={2} variants={fadeUp}>
               <Link
-                href="/build9"
+                href="https://build9.dev"
+                target="_blank"
                 className="group inline-flex items-center gap-1.5 text-sm text-foreground hover:text-muted-foreground transition-colors"
               >
                 Founder at{" "}
                 <span className="font-medium underline underline-offset-4 decoration-border group-hover:decoration-muted-foreground transition-colors">
-                  Build9 Labs
+                  Build9
                 </span>
                 <span className="text-muted-foreground/70 text-xs ml-0.5">
-                  — engineering studio & AI lab
+                  — engineering studio
                 </span>
-                <ArrowRight
+                <ArrowUpRight
                   size={13}
-                  className="text-muted-foreground transition-transform group-hover:translate-x-0.5"
+                  className="text-muted-foreground transition-transform group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
                 />
               </Link>
             </motion.div>
