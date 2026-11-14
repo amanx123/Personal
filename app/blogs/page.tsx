@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { Suspense } from "react";
 import Blogs from "./blogs";
 import { getAllBlogs } from "./fetchcontent";
 
@@ -16,5 +17,9 @@ export default async function BlogsPage() {
     (blog) => blog.frontmatter.isDraft === "false",
   );
 
-  return <Blogs allPosts={publishedBlogs} />;
+  return (
+    <Suspense fallback={null}>
+      <Blogs allPosts={publishedBlogs} />
+    </Suspense>
+  );
 }

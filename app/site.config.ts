@@ -35,6 +35,7 @@ export const siteConfig = {
   nav: [
     { name: "home", path: "/" },
     { name: "work", path: "/work" },
+    { name: "build9", path: "/build9" },
     { name: "research", path: "/research" },
     { name: "fun", path: "/fun" },
     { name: "blog", path: "/blogs" },
@@ -50,6 +51,10 @@ export const siteConfig = {
     work: {
       title: "Work",
       description: "Building startups and products with a focus on simplicity, utility, and craft.",
+    },
+    build9: {
+      title: "Build9 Labs",
+      description: "Applied AI engineering studio. Designing and deploying custom software, intelligent agents, and production LLM integrations.",
     },
     research: {
       title: "Research & Authored Work",

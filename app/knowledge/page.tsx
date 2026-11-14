@@ -1,4 +1,5 @@
 import { Metadata } from "next";
+import { Suspense } from "react";
 import AllKnowledge from "./allKnowledge";
 import { getAllBlogs } from "./fetchcontent";
 
@@ -13,5 +14,9 @@ export default async function KnowledgePage() {
     (blog) => blog.frontmatter.isDraft === "false",
   );
 
-  return <AllKnowledge allBlogs={publishedBlogs} />;
+  return (
+    <Suspense fallback={null}>
+      <AllKnowledge allBlogs={publishedBlogs} />
+    </Suspense>
+  );
 }
