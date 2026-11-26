@@ -1,19 +1,29 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Redis } from "@upstash/redis";
 
-const redis = Redis.fromEnv();
 export const runtime = "edge";
 
 export async function POST(request: NextRequest): Promise<NextResponse> {
-  const body = await request.json();
-  let slug: string | undefined = undefined;
-  if ("slug" in body) {
-    slug = body.slug;
+  if (
+    !process.env.UPSTASH_REDIS_REST_URL ||
+    !process.env.UPSTASH_REDIS_REST_TOKEN
+  ) {
+    return new NextResponse(null, { status: 204 });
   }
+
+  let body: Record<string, unknown>;
+  try {
+    body = await request.json();
+  } catch {
+    return new NextResponse("Invalid JSON", { status: 400 });
+  }
+
+  const slug = typeof body?.slug === "string" ? body.slug : undefined;
   if (!slug) {
     return new NextResponse("Slug not found", { status: 400 });
   }
 
+  const redis = Redis.fromEnv();
   const ip = request.headers.get("x-forwarded-for") ?? "127.0.0.1";
   if (ip) {
     // Hashing the IP in order to not store directly in your db.
@@ -32,7 +42,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
     });
 
     if (!isNew) {
-      new NextResponse(null, { status: 202 });
+      return new NextResponse(null, { status: 202 });
     }
   }
   await redis.incrbyfloat(["pageviews", "blogs", slug].join(":"), 0.5);
