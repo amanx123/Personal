@@ -1,8 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { Redis } from "@upstash/redis";
 
-export const runtime = "edge";
-
 export async function POST(request: NextRequest): Promise<NextResponse> {
   if (
     !process.env.UPSTASH_REDIS_REST_URL ||

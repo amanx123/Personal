@@ -4,10 +4,26 @@ import { compileMDX } from "next-mdx-remote/rsc";
 import Image from "next/image";
 import Link from "next/link";
 
-const joinContentDir = (category: any) => {
-  const contentDir = path.join(process.cwd(), "content/blogs/" + category);
-  return contentDir;
+const BLOG_CATEGORIES = [
+  "learn",
+  "ai",
+  "personal",
+  "development",
+  "system-design",
+  "dsa",
+  "web3",
+] as const;
+
+const joinContentDir = (category: string) => {
+  return path.join(process.cwd(), "content/blogs", category);
 };
+
+function readMdxFiles(dir: string): string[] {
+  if (!fs.existsSync(dir)) return [];
+  return fs
+    .readdirSync(dir)
+    .filter((fileName) => fileName.endsWith(".mdx") || fileName.endsWith(".md"));
+}
 
 const components = {
   img: (props: any) => (
@@ -71,56 +87,17 @@ export async function getBlogBySlug(category: string, slug: string) {
 }
 
 export async function getAllBlogs() {
-  const learn = fs.readdirSync(joinContentDir("learn"));
-  const ai = fs.readdirSync(joinContentDir("ai"));
-  const personal = fs.readdirSync(joinContentDir("personal"));
-  const development = fs.readdirSync(joinContentDir("development"));
-  const systemDesign = fs.readdirSync(joinContentDir("system-design"));
-  const dsa = fs.readdirSync(joinContentDir("dsa"));
-  const web3 = fs.readdirSync(joinContentDir("web3"));
-  const learnBlogs = await Promise.all(
-    learn.map((fileName) => getBlogBySlug("learn", path.parse(fileName).name))
+  const categoryLists = await Promise.all(
+    BLOG_CATEGORIES.map((category) => {
+      const files = readMdxFiles(joinContentDir(category));
+      return Promise.all(
+        files.map((fileName) =>
+          getBlogBySlug(category, path.parse(fileName).name)
+        )
+      );
+    })
   );
-  const dsaBlogs = await Promise.all(
-    dsa.map((fileName) => getBlogBySlug("dsa", path.parse(fileName).name))
-  );
-
-  const aiBlogs = await Promise.all(
-    ai.map((fileName) => getBlogBySlug("ai", path.parse(fileName).name))
-  );
-
-  const personalBlogs = await Promise.all(
-    personal.map((fileName) =>
-      getBlogBySlug("personal", path.parse(fileName).name)
-    )
-  );
-  const developmentBlogs = await Promise.all(
-    development.map((fileName) =>
-      getBlogBySlug("development", path.parse(fileName).name)
-    )
-  );
-
-  const systemDesignBlogs = await Promise.all(
-    systemDesign.map((fileName) =>
-      getBlogBySlug("system-design", path.parse(fileName).name)
-    )
-  );
-
-  const web3Blogs = await Promise.all(
-    web3.map((fileName) => getBlogBySlug("web3", path.parse(fileName).name))
-  );
-
-  const blogs = [
-    ...learnBlogs,
-    ...aiBlogs,
-    ...personalBlogs,
-    ...developmentBlogs,
-    ...systemDesignBlogs,
-    ...web3Blogs,
-    ...dsaBlogs,
-  ];
-
-  return blogs;
+  return categoryLists.flat();
 }
 export const getBySlug = async (slug: string) => {
   const allBlogs = await getAllBlogs();
