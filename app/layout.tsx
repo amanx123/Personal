@@ -49,10 +49,19 @@ export default function RootLayout({
       className={`${inter.variable} dark`}
       suppressHydrationWarning
     >
-      <body className="bg-background text-foreground font-sans min-h-screen">
-        <div className="flex min-h-screen">
+      <body className="bg-background text-foreground font-sans min-h-dvh">
+        <a
+          href="#main-content"
+          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[60] focus:px-3 focus:py-2 focus:rounded-md focus:bg-foreground focus:text-background focus:text-xs focus:font-medium"
+        >
+          Skip to content
+        </a>
+        <div className="flex min-h-dvh">
           <Sidebar />
-          <main className="flex-1 lg:pl-60 min-w-0 overflow-x-hidden">
+          <main
+            id="main-content"
+            className="flex-1 min-w-0 overflow-x-hidden"
+          >
             <AnimatedWrapper>{children}</AnimatedWrapper>
           </main>
         </div>

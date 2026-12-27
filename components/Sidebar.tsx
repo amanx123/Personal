@@ -1,11 +1,10 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
-import { cn } from "@/lib/utils";
-import { siteConfig } from "@/app/site.config";
 import {
   Menu,
   X,
@@ -15,7 +14,10 @@ import {
   Instagram,
 } from "lucide-react";
 import { SiDiscord, SiTelegram, SiX } from "react-icons/si";
-import { useEffect, useState } from "react";
+import { cn } from "@/lib/utils";
+import { navGroups, siteConfig } from "@/app/site.config";
+
+const ease = [0.22, 1, 0.36, 1] as const;
 
 const socials = [
   { icon: SiX, href: siteConfig.socials.twitter, label: "X", filled: true },
@@ -23,26 +25,115 @@ const socials = [
   { icon: Linkedin, href: siteConfig.socials.linkedin, label: "LinkedIn" },
   { icon: Youtube, href: siteConfig.socials.youtube, label: "YouTube" },
   { icon: Instagram, href: siteConfig.socials.instagram, label: "Instagram" },
-].filter((s) => s.href);
+].filter((s) => Boolean(s.href));
 
 const communities = [
-  { 
-    name: "Discord", 
-    href: siteConfig.socials.discord, 
+  {
+    name: "Discord",
+    href: siteConfig.socials.discord,
     icon: SiDiscord,
-    hoverClass: "hover:text-[#5865F2] hover:border-[#5865F2]/30 hover:bg-[#5865F2]/5",
+    hoverClass:
+      "hover:text-[#5865F2] hover:border-[#5865F2]/30 hover:bg-[#5865F2]/5",
   },
-  { 
-    name: "Telegram", 
-    href: siteConfig.socials.telegram, 
+  {
+    name: "Telegram",
+    href: siteConfig.socials.telegram,
     icon: SiTelegram,
-    hoverClass: "hover:text-[#0088cc] hover:border-[#0088cc]/30 hover:bg-[#0088cc]/5",
-  }
-].filter(c => c.href);
+    hoverClass:
+      "hover:text-[#0088cc] hover:border-[#0088cc]/30 hover:bg-[#0088cc]/5",
+  },
+].filter((c) => Boolean(c.href));
+
+const primaryNavItems = siteConfig.nav.filter((item) => item.primary);
+
+const groupedNav = navGroups
+  .map((group) => ({
+    ...group,
+    items: siteConfig.nav.filter((item) => item.group === group.id),
+  }))
+  .filter((group) => group.items.length > 0);
+
+function SocialLinks({
+  size = "sm",
+}: {
+  size?: "sm" | "md";
+}) {
+  const isMd = size === "md";
+  return (
+    <div className={cn("flex items-center", isMd ? "gap-1 -ml-1.5" : "gap-0.5 -ml-1")}>
+      {socials.map((s) => (
+        <Link
+          key={s.label}
+          href={s.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={s.label}
+          className={cn(
+            "flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/60 active:scale-95 transition-all duration-200",
+            isMd ? "w-10 h-10" : "w-8 h-8"
+          )}
+        >
+          {s.filled ? (
+            <s.icon size={isMd ? 14 : 13} aria-hidden="true" />
+          ) : (
+            <s.icon
+              size={isMd ? 16 : 15}
+              strokeWidth={1.75}
+              aria-hidden="true"
+            />
+          )}
+        </Link>
+      ))}
+    </div>
+  );
+}
+
+function CommunityLinks({
+  onSelect,
+  compact = false,
+}: {
+  onSelect?: () => void;
+  compact?: boolean;
+}) {
+  if (communities.length === 0) return null;
+
+  return (
+    <div className={cn("grid grid-cols-2", compact ? "gap-2" : "gap-2.5")}>
+      {communities.map((c) => (
+        <Link
+          key={c.name}
+          href={c.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={onSelect}
+          className={cn(
+            "flex items-center justify-center gap-2 rounded-xl font-medium border border-border/20 bg-secondary/20 text-muted-foreground active:scale-[0.98] transition-all duration-200",
+            compact ? "py-2 px-2.5 text-[11px]" : "min-h-11 py-2.5 px-3 text-[13px]",
+            c.hoverClass
+          )}
+        >
+          <c.icon size={compact ? 14 : 16} aria-hidden="true" />
+          <span>{c.name}</span>
+        </Link>
+      ))}
+    </div>
+  );
+}
 
 export default function Sidebar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+
+  const isActive = (path: string) => {
+    if (path === "/") return pathname === "/";
+    return pathname.startsWith(path);
+  };
+
+  const activeNavItem = siteConfig.nav.find((item) => isActive(item.path));
+
+  useEffect(() => {
+    setOpen(false);
+  }, [pathname]);
 
   useEffect(() => {
     if (!open) return;
@@ -61,243 +152,281 @@ export default function Sidebar() {
     };
   }, [open]);
 
-  const isActive = (path: string) => {
-    if (path === "/") return pathname === "/";
-    return pathname.startsWith(path);
-  };
-
   return (
     <>
-      {/* ── Mobile header ─────────────────────────────────── */}
-      <header className="lg:hidden fixed top-0 inset-x-0 z-50 h-14 flex items-center justify-between px-5 bg-background/95 backdrop-blur-sm border-b border-border/40">
-        <Link
-          href="/"
-          className="flex items-center gap-2.5"
-          onClick={() => setOpen(false)}
-        >
-          <div className="relative w-7 h-7 rounded-full overflow-hidden bg-muted ring-1 ring-border/50">
-            <Image
-              src={siteConfig.profile.avatar}
-              alt={siteConfig.profile.name}
-              fill
-              className="object-cover"
-            />
-          </div>
-          <span className="text-[13px] font-semibold tracking-tight text-foreground">
-            {siteConfig.profile.name.split(" ")[0]}
-            <span className="text-foreground/60 font-medium">
-              {" "}
-              {siteConfig.profile.name.split(" ")[1]}
+      {/* ── Mobile & Tablet top header (< 1024px) ─────────── */}
+      <header className="lg:hidden fixed top-0 inset-x-0 z-50 h-14 bg-background/90 backdrop-blur-md border-b border-border/40">
+        <div className="h-full flex items-center justify-between gap-3 px-4 sm:px-6 max-w-4xl mx-auto">
+          {/* Brand (single avatar anchor across mobile & tablet) */}
+          <Link
+            href="/"
+            className="flex items-center gap-2.5 min-w-0 shrink-0"
+            onClick={() => setOpen(false)}
+          >
+            <div className="relative w-7 h-7 rounded-full overflow-hidden bg-muted shrink-0 ring-1 ring-border/60">
+              <Image
+                src={siteConfig.profile.avatar}
+                alt={siteConfig.profile.name}
+                fill
+                sizes="28px"
+                priority
+                className="object-cover"
+              />
+            </div>
+            <span className="text-[13px] font-semibold tracking-tight text-foreground whitespace-nowrap">
+              {siteConfig.profile.name.split(" ")[0]}
+              <span className="hidden md:inline text-foreground/60 font-medium">
+                {" "}
+                {siteConfig.profile.name.split(" ")[1]}
+              </span>
             </span>
-          </span>
-        </Link>
-        <button
-          type="button"
-          onClick={() => setOpen(!open)}
-          aria-label="Toggle menu"
-          aria-expanded={open}
-          aria-controls="mobile-nav"
-          className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-all"
-        >
-          {open ? (
-            <X size={18} strokeWidth={1.75} aria-hidden="true" />
-          ) : (
-            <Menu size={18} strokeWidth={1.75} aria-hidden="true" />
-          )}
-        </button>
+            {activeNavItem && activeNavItem.path !== "/" && (
+              <span className="sm:hidden text-xs text-muted-foreground/70 capitalize truncate">
+                / {activeNavItem.name}
+              </span>
+            )}
+          </Link>
+
+          {/* Tablet inline primary nav (640px – 1023px) */}
+          <nav
+            aria-label="Primary navigation"
+            className="hidden sm:flex items-center gap-0.5 rounded-full border border-border/40 bg-secondary/30 p-1"
+          >
+            {primaryNavItems.map((item) => {
+              const active = isActive(item.path);
+              return (
+                <Link
+                  key={item.path}
+                  href={item.path}
+                  aria-current={active ? "page" : undefined}
+                  onClick={() => setOpen(false)}
+                  className={cn(
+                    "relative px-3 py-1.5 rounded-full text-xs font-medium capitalize whitespace-nowrap transition-colors duration-200",
+                    active
+                      ? "text-foreground"
+                      : "text-muted-foreground hover:text-foreground"
+                  )}
+                >
+                  {active && (
+                    <motion.span
+                      layoutId="tablet-nav-active"
+                      className="absolute inset-0 rounded-full bg-background border border-border/50"
+                      transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                    />
+                  )}
+                  <span className="relative z-10">{item.name}</span>
+                </Link>
+              );
+            })}
+          </nav>
+
+          {/* Menu toggle */}
+          <button
+            type="button"
+            onClick={() => setOpen((prev) => !prev)}
+            aria-label={open ? "Close menu" : "Open menu"}
+            aria-expanded={open}
+            aria-controls="mobile-nav"
+            className={cn(
+              "inline-flex items-center justify-center gap-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/60 active:scale-95 transition-all shrink-0",
+              "min-w-11 min-h-11 sm:min-w-0 sm:min-h-9 sm:px-2.5 sm:border sm:border-border/40 sm:bg-secondary/20"
+            )}
+          >
+            <span className="hidden sm:inline text-xs font-medium">
+              {open ? "Close" : "Menu"}
+            </span>
+            {open ? (
+              <X size={18} strokeWidth={1.75} aria-hidden="true" />
+            ) : (
+              <Menu size={18} strokeWidth={1.75} aria-hidden="true" />
+            )}
+          </button>
+        </div>
       </header>
 
-      {/* ── Mobile overlay menu ───────────────────────────── */}
+      {/* ── Mobile & Tablet grouped sheet (< 1024px) ──────── */}
       <AnimatePresence>
         {open && (
-          <motion.div
-            id="mobile-nav"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: 0.2 }}
-            className="lg:hidden fixed inset-0 z-40 bg-background flex flex-col pt-14 overflow-y-auto"
-          >
+          <div className="lg:hidden fixed inset-0 z-40 pt-14">
+            {/* Backdrop */}
             <motion.div
-              initial={{ opacity: 0, y: 8 }}
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
+              onClick={() => setOpen(false)}
+              aria-hidden="true"
+              className="absolute inset-0 bg-background/70 backdrop-blur-sm"
+            />
+
+            {/* Sheet panel */}
+            <motion.div
+              id="mobile-nav"
+              role="dialog"
+              aria-modal="true"
+              aria-label="Site navigation"
+              initial={{ opacity: 0, y: -12 }}
               animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 8 }}
-              transition={{ duration: 0.25, delay: 0.05 }}
-              className="flex flex-col min-h-full px-6 py-8 gap-8"
+              exit={{ opacity: 0, y: -8 }}
+              transition={{ duration: 0.24, ease }}
+              className="relative max-h-[calc(100dvh-3.5rem)] overflow-y-auto bg-background border-b border-border/50 shadow-2xl"
             >
-              {/* Profile */}
-              <div className="flex items-center gap-3.5">
-                <div className="relative w-11 h-11 rounded-full overflow-hidden bg-muted flex-shrink-0 ring-1 ring-border/60">
-                  <Image
-                    src={siteConfig.profile.avatar}
-                    alt={siteConfig.profile.name}
-                    fill
-                    className="object-cover"
-                  />
-                </div>
-                <div>
-                  <p className="text-[15px] font-semibold tracking-tight text-foreground">
-                    {siteConfig.profile.name}
-                  </p>
-                  <p className="text-[12.5px] font-medium text-foreground/70 mt-0.5 leading-tight">
-                    {siteConfig.profile.role}
-                  </p>
-                  
-                  {/* Socials */}
-                  <div className="flex items-center gap-0.5 mt-3 -ml-1.5">
-                    {socials.map((s) => (
-                      <Link
-                        key={s.label}
-                        href={s.href}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        aria-label={s.label}
-                        className="w-8 h-8 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-all"
-                      >
-                        {s.filled ? (
-                          <s.icon size={13} aria-hidden="true" />
-                        ) : (
-                          <s.icon size={15} strokeWidth={1.75} aria-hidden="true" />
-                        )}
-                      </Link>
-                    ))}
+              <div className="max-w-4xl mx-auto px-5 sm:px-6 pt-5 pb-[max(1.5rem,env(safe-area-inset-bottom))] space-y-6">
+                {/* Role & Socials (no duplicate avatar/name — anchored in top header) */}
+                <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 pb-4 border-b border-border/30">
+                  <div>
+                    <p className="text-xs font-medium text-foreground/85">
+                      {siteConfig.profile.role}
+                    </p>
+                    <p className="text-[11px] text-muted-foreground/70 mt-0.5">
+                      {siteConfig.profile.bio}
+                    </p>
                   </div>
+                  <SocialLinks size="md" />
+                </div>
+
+                {/* Grouped navigation */}
+                <nav
+                  aria-label="All pages"
+                  className="grid grid-cols-1 sm:grid-cols-3 gap-5"
+                >
+                  {groupedNav.map((group) => (
+                    <div key={group.id} className="space-y-2">
+                      <p className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground/60 px-2.5">
+                        {group.label ?? "Main"}
+                      </p>
+                      <div className="grid grid-cols-2 sm:grid-cols-1 gap-1">
+                        {group.items.map((item) => {
+                          const active = isActive(item.path);
+                          return (
+                            <Link
+                              key={item.path}
+                              href={item.path}
+                              aria-current={active ? "page" : undefined}
+                              onClick={() => setOpen(false)}
+                              className={cn(
+                                "relative flex items-center min-h-10 px-2.5 py-2 rounded-lg text-[13.5px] font-medium capitalize transition-colors",
+                                active
+                                  ? "text-foreground bg-secondary/80"
+                                  : "text-muted-foreground hover:text-foreground hover:bg-secondary/40"
+                              )}
+                            >
+                              {active && (
+                                <span
+                                  className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 bg-foreground rounded-r-full"
+                                  aria-hidden="true"
+                                />
+                              )}
+                              {item.name}
+                            </Link>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  ))}
+                </nav>
+
+                {/* Communities */}
+                <div className="pt-4 border-t border-border/30">
+                  <CommunityLinks onSelect={() => setOpen(false)} />
                 </div>
               </div>
+            </motion.div>
+          </div>
+        )}
+      </AnimatePresence>
 
-                  {/* Nav */}
-              <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
-                {siteConfig.nav.map((item) => (
-                  <Link
-                    key={item.path}
-                    href={item.path}
-                    aria-current={isActive(item.path) ? "page" : undefined}
-                    onClick={() => setOpen(false)}
-                    className={cn(
-                      "flex items-center py-3 text-[14px] font-medium transition-colors border-b border-border/20",
-                      isActive(item.path)
-                        ? "text-foreground"
-                        : "text-muted-foreground hover:text-foreground",
-                    )}
-                  >
-                    {item.name}
-                  </Link>
-                ))}
-              </nav>
-
-              {/* Communities */}
-              <div className="flex flex-col gap-1.5 mt-auto">
-                {communities.map((c) => (
-                  <Link
-                    key={c.name}
-                    href={c.href!}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    onClick={() => setOpen(false)}
-                    className={cn(
-                      "flex items-center gap-3.5 px-4 py-3 rounded-xl text-[14px] font-medium border border-border/20 bg-secondary/20 text-muted-foreground transition-all",
-                      c.hoverClass
-                    )}
-                  >
-                    <c.icon size={16} aria-hidden="true" />
-                    {c.name}
-                  </Link>
-                ))}
-                  </div>
-                  </motion.div>
-                  </motion.div>
-                  )}
-                  </AnimatePresence>
-
-
-      {/* ── Desktop sidebar ───────────────────────────────── */}
-      <aside className="hidden lg:flex fixed top-0 left-0 bottom-0 w-60 flex-col border-r border-border/40 bg-background/50 backdrop-blur-xl px-6 py-8">
-        {/* Profile */}
-        <Link href="/" className="flex items-center gap-3.5 group mb-6 pl-1">
-          <div className="relative w-10 h-10 rounded-full overflow-hidden bg-muted flex-shrink-0 ring-1 ring-border/60 group-hover:ring-foreground/10 transition-all duration-300">
+      {/* ── Desktop sticky sidebar (>= 1024px) ────────────── */}
+      <aside className="hidden lg:flex lg:sticky lg:top-0 lg:h-dvh lg:w-56 lg:min-w-[224px] lg:shrink-0 xl:w-64 xl:min-w-[256px] flex-col border-r border-border/40 bg-background/60 backdrop-blur-xl px-5 xl:px-6 py-7">
+        {/* Identity (single avatar anchor on desktop) */}
+        <Link
+          href="/"
+          className="flex items-center gap-3 group mb-4 pl-1.5"
+        >
+          <div className="relative w-9 h-9 rounded-full overflow-hidden bg-muted shrink-0 ring-1 ring-border/60 group-hover:ring-foreground/20 transition-all duration-300">
             <Image
               src={siteConfig.profile.avatar}
               alt={siteConfig.profile.name}
               fill
+              sizes="36px"
+              priority
               className="object-cover group-hover:scale-105 transition-transform duration-700 ease-in-out"
             />
           </div>
           <div className="flex flex-col min-w-0">
-            <span className="text-[14px] font-semibold tracking-tight text-foreground truncate">
+            <span className="text-[13.5px] font-semibold tracking-tight text-foreground truncate">
               {siteConfig.profile.name}
             </span>
-            <span className="text-[11.5px] font-medium text-foreground/65 mt-0.5 leading-tight">
+            <span className="text-[11px] font-medium text-muted-foreground mt-0.5 leading-tight truncate">
               {siteConfig.profile.role}
             </span>
           </div>
         </Link>
 
         {/* Socials */}
-        <div className="flex items-center gap-0.5 mb-10 pl-0.5">
-          {socials.map((s) => (
-            <Link
-              key={s.label}
-              href={s.href}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={s.label}
-              className="w-8 h-8 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-all duration-200"
-            >
-              {s.filled ? (
-                <s.icon size={13} aria-hidden="true" />
-              ) : (
-                <s.icon size={15} strokeWidth={1.75} aria-hidden="true" />
-              )}
-            </Link>
-          ))}
+        <div className="mb-6 pl-1.5">
+          <SocialLinks size="sm" />
         </div>
 
-        {/* Nav */}
-        <nav aria-label="Main navigation" className="flex-1 flex flex-col gap-1 overflow-y-auto no-scrollbar pr-2 -mr-2">
-          {siteConfig.nav.map((item) => (
-            <Link
-              key={item.path}
-              href={item.path}
-              aria-current={isActive(item.path) ? "page" : undefined}
-              className={cn(
-                "relative flex items-center px-3 py-2 rounded-xl text-[13px] font-medium transition-all duration-300",
-                isActive(item.path)
-                  ? "text-foreground bg-secondary/80 shadow-[inset_0_1px_0_0_rgba(255,255,255,0.02)]"
-                  : "text-muted-foreground hover:text-foreground hover:bg-secondary/40",
+        {/* Grouped nav */}
+        <nav
+          aria-label="Main navigation"
+          className="flex-1 min-h-0 overflow-y-auto no-scrollbar pr-1 -mr-1 space-y-5"
+        >
+          {groupedNav.map((group) => (
+            <div key={group.id} className="space-y-1">
+              {group.label && (
+                <p className="px-2.5 pb-1 text-[10px] font-medium uppercase tracking-widest text-muted-foreground/50">
+                  {group.label}
+                </p>
               )}
-            >
-              {isActive(item.path) && (
-                <motion.span
-                  layoutId="sidebar-pill"
-                  className="absolute left-0 top-1/2 -translate-y-1/2 w-1 h-5 bg-foreground rounded-r-full shadow-[0_0_15px_rgba(255,255,255,0.1)]"
-                  transition={{ type: "spring", stiffness: 350, damping: 30 }}
-                />
-              )}
-              {item.name}
-            </Link>
+              {group.items.map((item) => {
+                const active = isActive(item.path);
+                return (
+                  <Link
+                    key={item.path}
+                    href={item.path}
+                    aria-current={active ? "page" : undefined}
+                    className={cn(
+                      "relative flex items-center px-2.5 py-1.5 rounded-lg text-[13px] font-medium capitalize transition-colors duration-200",
+                      active
+                        ? "text-foreground"
+                        : "text-muted-foreground hover:text-foreground hover:bg-secondary/40"
+                    )}
+                  >
+                    {active && (
+                      <>
+                        <motion.span
+                          layoutId="desktop-nav-bg"
+                          className="absolute inset-0 rounded-lg bg-secondary/80"
+                          transition={{
+                            type: "spring",
+                            stiffness: 380,
+                            damping: 32,
+                          }}
+                        />
+                        <motion.span
+                          layoutId="desktop-nav-pill"
+                          className="absolute left-0 top-1/2 -translate-y-1/2 w-0.5 h-4 bg-foreground rounded-r-full z-10"
+                          transition={{
+                            type: "spring",
+                            stiffness: 380,
+                            damping: 32,
+                          }}
+                        />
+                      </>
+                    )}
+                    <span className="relative z-10">{item.name}</span>
+                  </Link>
+                );
+              })}
+            </div>
           ))}
         </nav>
 
-        {/* Bottom Section */}
-        <div className="mt-8 space-y-6">
-          {/* Communities */}
-          <div className="grid grid-cols-2 gap-2 px-1">
-            {communities.map((c) => (
-              <Link
-                key={c.name}
-                href={c.href!}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={cn(
-                  "flex flex-col items-center justify-center gap-2 py-3 rounded-xl text-[11px] font-medium border border-border/10 bg-secondary/20 text-muted-foreground transition-all duration-300 active:scale-[0.98]",
-                  c.hoverClass
-                )}
-              >
-                <c.icon size={16} aria-hidden="true" />
-                {c.name}
-              </Link>
-            ))}
-          </div>
+        {/* Bottom communities */}
+        <div className="mt-5 pt-4 border-t border-border/25">
+          <CommunityLinks compact />
         </div>
       </aside>
     </>

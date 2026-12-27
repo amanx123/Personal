@@ -6,14 +6,15 @@ import { motion, AnimatePresence } from "framer-motion";
 import {
   ArrowRight,
   ArrowUpRight,
-  CheckCircle2,
+  Check,
+  ChevronDown,
   Code2,
   Mail,
   ShieldCheck,
-  Terminal,
   Workflow,
   Zap,
 } from "lucide-react";
+import { siteConfig } from "@/app/site.config";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -22,7 +23,7 @@ const fadeUp = {
   visible: (i = 0) => ({
     opacity: 1,
     y: 0,
-    transition: { duration: 0.45, ease, delay: i * 0.05 },
+    transition: { duration: 0.4, ease, delay: i * 0.05 },
   }),
 };
 
@@ -30,7 +31,7 @@ type ServiceCategory = "all" | "ai" | "software" | "mvp";
 
 interface ServiceItem {
   id: string;
-  category: "ai" | "software" | "mvp";
+  category: Exclude<ServiceCategory, "all">;
   title: string;
   tagline: string;
   badge: string;
@@ -43,95 +44,100 @@ interface ServiceItem {
   tech: string[];
 }
 
+const serviceFilters: { id: ServiceCategory; label: string }[] = [
+  { id: "all", label: "All" },
+  { id: "ai", label: "AI & LLMs" },
+  { id: "software", label: "Software" },
+  { id: "mvp", label: "MVPs" },
+];
+
 const services: ServiceItem[] = [
   {
     id: "ai-integrations",
     category: "ai",
     title: "Applied AI & LLM Integrations",
-    tagline: "Moving beyond toy chatbots into robust, production-grade intelligence.",
+    tagline: "Production-grade intelligence beyond prototype chatbots.",
     badge: "Applied AI",
     description:
-      "End-to-end integration of frontier models (OpenAI, Anthropic Claude, Gemini, DeepSeek) and open-source models into your existing applications and workflows. Designed for low latency, deterministic output guarantees, and strict cost controls.",
+      "End-to-end integration of frontier and open-source models into existing products and workflows, built for low latency, predictable outputs, and controlled inference cost.",
     capabilities: [
       {
         name: "Production RAG Pipelines",
         detail:
-          "Hybrid lexical + dense vector search (BM25 + pgvector/Qdrant), semantic reranking (Cohere/BGE), contextual chunking, metadata filters, and retrieval accuracy benchmark suites.",
+          "Hybrid lexical and dense retrieval (BM25 + pgvector/Qdrant), semantic reranking, contextual chunking, and retrieval benchmarks.",
       },
       {
-        name: "Autonomous AI Agents & Tool-Use",
+        name: "AI Agents & Tool-Use",
         detail:
-          "Deterministic state machines, structured tool calling (function calling), multi-turn reasoning loops, self-correction heuristics, and human-in-the-loop review boundaries.",
+          "Structured function calling, deterministic state machines, multi-turn workflows, and human-in-the-loop checkpoints.",
       },
       {
-        name: "Model Fine-Tuning & Distillation",
+        name: "Fine-Tuning & Distillation",
         detail:
-          "Adapting small language models (Llama 3, Mistral, Qwen) for domain-specific tasks using LoRA/QLoRA, replacing expensive API calls with 80%+ cheaper, sub-100ms local or hosted inference.",
+          "Adapting smaller open models (Llama, Mistral, Qwen) with LoRA/QLoRA to cut API cost and latency on narrow tasks.",
       },
       {
-        name: "Evals, Observability & Guardrails",
+        name: "Evals & Guardrails",
         detail:
-          "Automated regression test suites for prompt changes, structured output validation via Zod/Pydantic, real-time token spend limits, and full distributed tracing via Langfuse and OpenTelemetry.",
+          "Prompt regression suites, schema validation via Zod/Pydantic, token budgets, and tracing with Langfuse or OpenTelemetry.",
       },
     ],
     deliverables: [
-      "Custom vector retrieval and semantic search engine",
-      "Function-calling agent workflows with fault tolerance",
-      "CI/CD prompt evaluation & regression testing suites",
-      "Production-ready API endpoints with streaming (SSE) support",
+      "Hybrid vector retrieval and semantic search service",
+      "Fault-tolerant tool-calling agent workflows",
+      "Automated prompt eval and regression test suite",
+      "Streaming API endpoints (SSE) ready for production",
     ],
     tech: [
-      "OpenAI API",
-      "Anthropic Claude",
-      "Google Gemini",
+      "OpenAI",
+      "Anthropic",
+      "Gemini",
       "DeepSeek",
       "pgvector",
       "Qdrant",
       "Langfuse",
-      "Ollama",
     ],
   },
   {
     id: "fullstack-software",
     category: "software",
-    title: "Custom Software & Systems Engineering",
-    tagline: "High-performance web apps, resilient backend APIs, and data architecture.",
-    badge: "Core Engineering",
+    title: "Custom Software & Systems",
+    tagline: "Fast web platforms, resilient APIs, and clean data architecture.",
+    badge: "Engineering",
     description:
-      "Full-stack product engineering built with modern primitives. We architect systems that scale cleanly from day one, focusing on sub-second response times, rock-solid data integrity, and maintainable, clean codebases.",
+      "Full-stack engineering with modern primitives. Systems designed for sub-second latency, data integrity, and maintainability without unnecessary complexity.",
     capabilities: [
       {
-        name: "High-Performance Web Platforms",
+        name: "Web Applications",
         detail:
-          "Next.js App Router, React 19, TypeScript, and modern CSS. Built for instant page transitions, accessible design, server-side rendering, and frictionless user experiences.",
+          "Next.js App Router, React, TypeScript, and Tailwind CSS focused on speed, accessibility, and clean interaction design.",
       },
       {
-        name: "Distributed Backends & REST / tRPC APIs",
+        name: "Backend APIs & Services",
         detail:
-          "High-throughput backend services written in Node/Bun, Python (FastAPI), or Go. Rigorous schema design with PostgreSQL, caching with Redis, and message queues (BullMQ/Celery).",
+          "Node.js, Python (FastAPI), or Go backed by PostgreSQL, Redis caching, and background queues.",
       },
       {
-        name: "Real-Time Streaming Systems",
+        name: "Real-Time Streaming",
         detail:
-          "Server-Sent Events (SSE) for streaming LLM tokens, WebSockets for interactive collaboration, and event-driven architectures capable of handling bursty workloads.",
+          "SSE for streaming AI outputs, WebSockets for collaborative apps, and event-driven processing for bursty traffic.",
       },
       {
-        name: "Internal Tooling & Operations Engines",
+        name: "Internal Tooling",
         detail:
-          "Custom administrative portals, automated ETL pipelines, and specialized dashboards tailored directly to your team's operational and business bottlenecks.",
+          "Operational dashboards, ETL pipelines, and custom admin tools built around your team's actual workflows.",
       },
     ],
     deliverables: [
-      "Production-ready Next.js web application",
-      "Type-safe backend API with automated OpenAPI / tRPC specs",
-      "PostgreSQL schema migrations & index optimization",
-      "Automated CI/CD workflows and deployment infrastructure",
+      "Production Next.js application",
+      "Type-safe REST / tRPC API with clear contracts",
+      "PostgreSQL schema migrations and indexing",
+      "Automated CI/CD and deployment setup",
     ],
     tech: [
       "Next.js",
-      "React 19",
       "TypeScript",
-      "Python / FastAPI",
+      "Python",
       "Go",
       "PostgreSQL",
       "Redis",
@@ -141,45 +147,44 @@ const services: ServiceItem[] = [
   {
     id: "mvp-incubation",
     category: "mvp",
-    title: "0-to-1 Product Incubation & Rapid MVPs",
-    tagline: "From concept to shipped, revenue-ready production software in weeks.",
-    badge: "0-to-1 MVP",
+    title: "0-to-1 Product MVPs",
+    tagline: "From idea to shipped, revenue-ready software in weeks.",
+    badge: "0-to-1",
     description:
-      "Partnering with early-stage founders and high-conviction product teams to convert product concepts into fully functioning, market-ready web apps without the bloat, delay, or wasted engineering cycles.",
+      "Partnering with founders and lean teams to turn product ideas into market-ready software without bloat, delay, or throwaway code.",
     capabilities: [
       {
-        name: "High-Signal Product Scoping",
+        name: "Product Scoping",
         detail:
-          "Stripping away unnecessary features to isolate the core value mechanism. We build what validates market demand and converts paying users first.",
+          "Trimming scope to the core workflow that validates demand and converts early users first.",
       },
       {
-        name: "Turnkey Production Foundation",
+        name: "Production Foundations",
         detail:
-          "Full authentication (Clerk, Supabase, NextAuth), payment processing (Stripe, LemonSqueezy), transactional email, and rate-limiting wired in from launch.",
+          "Authentication, billing (Stripe/LemonSqueezy), transactional email, analytics, and rate limits wired in from day one.",
       },
       {
-        name: "Modern UI/UX & Interaction Design",
+        name: "Interface Design",
         detail:
-          "Crafted interfaces that look, feel, and function like products backed by top design teams, giving early products instant credibility with users and investors.",
+          "Minimal, responsive UI with strong typography and interaction polish that earns immediate trust.",
       },
       {
-        name: "Clean Handoff & Zero Technical Debt",
+        name: "Clean Handoff",
         detail:
-          "Strict typing, clear directory structure, and thorough documentation ensure your internal engineers can take over the codebase seamlessly without rewriting.",
+          "Strict typing, clear project structure, and concise docs so your team can extend the codebase directly.",
       },
     ],
     deliverables: [
-      "Fully functional MVP live on custom domain with SSL",
-      "Payment gateway integration with subscriptions / one-time checkouts",
-      "Authentication, user management, and role-based permissions",
-      "Complete documentation, environment configs, and repository transfer",
+      "Live MVP deployed on your custom domain",
+      "Subscription or one-time billing integration",
+      "Auth, accounts, and role-based access",
+      "Repository transfer and setup documentation",
     ],
     tech: [
       "Next.js",
       "TypeScript",
       "Stripe",
       "Supabase",
-      "Tailwind CSS",
       "Vercel",
       "PostHog",
       "Resend",
@@ -188,797 +193,677 @@ const services: ServiceItem[] = [
   {
     id: "architecture-audit",
     category: "software",
-    title: "Systems Auditing & Latency Optimization",
-    tagline: "Pinpointing bottlenecks, slashing compute costs, and hardening infrastructure.",
-    badge: "Optimization",
+    title: "Audits & Optimization",
+    tagline: "Find bottlenecks, cut compute costs, and harden systems.",
+    badge: "Audit",
     description:
-      "Deep technical reviews of existing codebases and AI pipelines. We identify slow queries, memory leaks, high token expenses, and unoptimized rendering loops to dramatically improve performance and reduce overhead.",
+      "Focused reviews of existing applications and AI pipelines to fix slow queries, reduce token spend, and address security gaps.",
     capabilities: [
       {
-        name: "Performance & Cold-Start Profiling",
+        name: "Latency Profiling",
         detail:
-          "Analyzing database execution plans, cache hit rates, serverless cold starts, and client bundle sizes to push P99 response times into sub-100ms ranges.",
+          "Database query plans, caching strategy, cold starts, and bundle size optimization targeting snappy P99 performance.",
       },
       {
-        name: "AI Cost & Token Optimization",
+        name: "AI Cost Reduction",
         detail:
-          "Auditing model usage to eliminate redundant prompts, implement semantic caching, optimize context windows, and route queries to smaller, cheaper models where suitable.",
+          "Eliminating redundant prompts, adding semantic caching, trimming context, and routing simpler tasks to smaller models.",
       },
       {
-        name: "Security & Data Isolation Review",
+        name: "Security Review",
         detail:
-          "Reviewing API key management, prompt injection vectors, tenant data isolation in vector databases, and ensuring compliance-conscious system architecture.",
+          "Key management, prompt injection boundaries, multi-tenant isolation, and safe data handling.",
       },
       {
-        name: "Architecture Modernization Roadmap",
+        name: "Modernization Plan",
         detail:
-          "Actionable technical blueprint outlining how to incrementally migrate legacy stacks or integrate modern AI capabilities without risky complete rewrites.",
+          "A pragmatic roadmap for incremental upgrades without risky full rewrites.",
       },
     ],
     deliverables: [
-      "Comprehensive technical audit report with benchmarked metrics",
-      "Pull requests with immediate high-impact performance patches",
-      "AI token and infrastructure cost-reduction roadmap",
-      "Architecture diagram and phased refactoring guide",
+      "Prioritized audit report with benchmarks",
+      "Pull requests for quick, high-leverage fixes",
+      "Token and infrastructure cost roadmap",
+      "Phased refactoring blueprint",
     ],
     tech: [
-      "PostgreSQL Explain",
+      "PostgreSQL",
       "Langfuse",
       "OpenTelemetry",
       "Redis",
       "Docker",
-      "AWS / GCP",
-      "Node / Go",
+      "AWS",
+      "Cloudflare",
     ],
   },
 ];
 
-const operatingPrinciples = [
+const principles = [
   {
     icon: Code2,
-    title: "Direct 1:1 Senior Engineering",
+    title: "Direct senior execution",
     description:
-      "No account managers, no layers of coordination, and no junior contractors learning on your dime. You work directly with a senior engineer and founder who writes the code, designs the architecture, and ships the software.",
+      "You work directly with Aman on architecture, code, and delivery—no account layers or handoffs.",
   },
   {
     icon: Zap,
-    title: "Velocity Without Shortcuts",
+    title: "Speed without shortcuts",
     description:
-      "We ship fast by using proven, modern primitives and clean abstractions—not by cutting corners on typing, schema safety, or error handling. Every commit is production-ready.",
+      "Proven primitives and clean abstractions keep velocity high while maintaining type safety and reliability.",
   },
   {
     icon: Workflow,
-    title: "Continuous Visibility & Demos",
+    title: "Continuous visibility",
     description:
-      "Live preview environments on every branch and weekly shippable releases. You test working software continuously rather than waiting months for a grand reveal.",
+      "Live preview URLs on pull requests and weekly shippable milestones so you test real software throughout.",
   },
   {
     icon: ShieldCheck,
-    title: "Zero Lock-In, 100% IP Ownership",
+    title: "Full IP ownership",
     description:
-      "All code, configurations, database schemas, and documentation are committed to your private repository. You own 100% of the intellectual property from the first commit.",
+      "Everything lives in your private repository with clean documentation and zero vendor lock-in.",
   },
 ];
 
 const engagementModels = [
   {
     name: "Sprint Delivery",
-    duration: "2 to 4 Weeks",
-    tagline: "Fixed-scope build for focused execution.",
+    duration: "2–4 weeks",
     description:
-      "Ideal for shipping a complete 0-to-1 MVP, implementing a production RAG system, building an agent workflow, or overhauling an existing core feature.",
-    features: [
-      "Fixed scope, fixed timeline, fixed flat rate",
-      "Complete system architecture and schema design",
-      "Continuous preview environments and weekly milestones",
-      "Full code transfer, documentation, and 2-week warranty",
+      "Fixed-scope build for shipping an MVP, RAG pipeline, agent workflow, or major feature.",
+    points: [
+      "Fixed scope, timeline, and flat fee",
+      "Preview environments and weekly milestones",
+      "Full handoff and 2-week post-launch support",
     ],
   },
   {
-    name: "Embedded Technical Partner",
-    duration: "Monthly Retainer",
-    tagline: "High-bandwidth engineering capacity and leadership.",
+    name: "Technical Partner",
+    duration: "Monthly",
     description:
-      "For funded startups and ambitious teams that need ongoing senior engineering firepower, fractional AI leadership, and continuous shipping velocity.",
-    features: [
-      "Direct async collaboration via dedicated Slack or Discord",
-      "Sprint planning, feature shipping, and code reviews",
-      "Continuous model evaluation, prompt optimization, and iteration",
-      "Flexible priorities adjusted on a weekly cadence",
+      "Ongoing senior engineering capacity for startups that need steady shipping velocity and AI expertise.",
+    points: [
+      "Direct async communication in Slack or Discord",
+      "Feature delivery, code reviews, and architecture",
+      "Priorities adjusted week by week",
     ],
   },
   {
-    name: "Technical Audit & Roadmap",
-    duration: "1 to 2 Weeks",
-    tagline: "Deep-dive codebase review and AI readiness blueprint.",
+    name: "Audit & Roadmap",
+    duration: "1–2 weeks",
     description:
-      "For companies with existing products looking to eliminate performance bottlenecks, cut LLM API costs, or map out an AI integration plan.",
-    features: [
-      "Codebase, database, and infrastructure deep-dive",
-      "AI feasibility analysis and architectural blueprint",
-      "Benchmarked performance and cost-reduction recommendations",
-      "1:1 walkthrough with engineering leadership",
+      "Focused codebase and AI pipeline review to cut latency, reduce model spend, and plan next steps.",
+    points: [
+      "Database, backend, and prompt cost deep-dive",
+      "Benchmarked recommendations and quick-win PRs",
+      "1:1 walkthrough with your team",
     ],
+  },
+];
+
+const processSteps = [
+  {
+    title: "Discovery",
+    detail: "A 30-minute call to align on goals, constraints, and existing systems.",
+  },
+  {
+    title: "Scope & Architecture",
+    detail: "Clear technical plan, milestones, deliverables, and timeline.",
+  },
+  {
+    title: "Build & Ship",
+    detail: "Regular commits, live preview deploys, and weekly working demos.",
+  },
+  {
+    title: "Handoff",
+    detail: "Production launch, repo transfer, documentation, and post-launch support.",
   },
 ];
 
 const techStack = [
   {
-    category: "AI & Models",
-    items: [
-      "OpenAI (GPT-4o, o1, o3)",
-      "Anthropic Claude 3.5 Sonnet",
-      "Google Gemini 1.5/2.0",
-      "DeepSeek V3 / R1",
-      "Llama 3 & Mistral (Local / Hosted)",
-      "Langfuse & Evals",
-      "pgvector & Qdrant",
-      "DSPy & Structured Outputs",
-    ],
+    category: "AI",
+    items: "OpenAI, Anthropic, Gemini, DeepSeek, Llama, Qwen, pgvector, Qdrant, Langfuse",
   },
   {
-    category: "Full-Stack & Frontend",
-    items: [
-      "Next.js (App Router)",
-      "React 19 & React Server Components",
-      "TypeScript",
-      "Tailwind CSS",
-      "Framer Motion",
-      "Radix UI",
-      "Zod Validation",
-    ],
+    category: "Frontend",
+    items: "Next.js, React, TypeScript, Tailwind CSS, Framer Motion, Radix UI",
   },
   {
-    category: "Backend & Systems",
-    items: [
-      "Node.js & Bun",
-      "Python (FastAPI, LangGraph)",
-      "Go (Systems & microservices)",
-      "PostgreSQL",
-      "Redis & Upstash",
-      "ClickHouse (Analytics)",
-      "Supabase",
-      "Prisma & Drizzle ORM",
-    ],
+    category: "Backend",
+    items: "Node.js, Python (FastAPI), Go, PostgreSQL, Redis, Supabase, Drizzle",
   },
   {
-    category: "Infra & DevOps",
-    items: [
-      "Amazon Web Services (AWS)",
-      "Vercel",
-      "Cloudflare Workers & R2",
-      "Docker & Containers",
-      "GitHub Actions CI/CD",
-      "Stripe Payments",
-    ],
+    category: "Infra",
+    items: "AWS, Vercel, Cloudflare, Docker, GitHub Actions, Stripe",
   },
 ];
 
 const faqs = [
   {
-    q: "Who actually works on my project?",
-    a: "Aman Agarwal directly. Unlike traditional agencies that pitch with senior executives and hand the execution off to junior contractors, every line of code, architecture decision, and system integration is handled directly by me.",
+    q: "Who works on my project?",
+    a: "Aman Agarwal directly—architecture, implementation, and integrations are handled hands-on from start to finish.",
   },
   {
-    q: "How do we stay in sync during development?",
-    a: "We set up a shared Slack, Discord, or Telegram channel for daily async updates and questions. Every pull request generates a live preview URL, and we do weekly milestone demos so you can test real software continuously.",
+    q: "How do we stay in sync?",
+    a: "Daily async updates in a shared Slack, Discord, or Telegram channel, preview links on every PR, and weekly demos.",
   },
   {
-    q: "How do you ensure AI outputs are reliable for business use?",
-    a: "We don't rely on raw prompts alone. We implement strict schema validation (Zod/Pydantic), deterministic state machine guardrails, automated regression test suites via Langfuse, and human-in-the-loop fallback hooks.",
+    q: "How do you keep AI outputs reliable?",
+    a: "Structured schema validation (Zod/Pydantic), deterministic workflow guardrails, automated evals via Langfuse, and human-in-the-loop fallbacks.",
   },
   {
-    q: "Do I own the intellectual property and code?",
-    a: "Yes, 100%. All repositories, code, infrastructure definitions, and documentation are transferred to you with full ownership and no vendor lock-in.",
+    q: "Do I own the code and IP?",
+    a: "Yes. Everything is committed to your repository with full ownership and no lock-in.",
   },
   {
-    q: "How quickly can we kick off?",
-    a: "Depending on current bandwidth, most projects kick off within 1 to 2 weeks following our initial technical discovery call and scope alignment.",
+    q: "How soon can we start?",
+    a: "Most projects kick off within 1–2 weeks after an initial discovery call and scope alignment.",
   },
 ];
+
+const emailHref = (subject: string) =>
+  `mailto:${siteConfig.profile.email}?subject=${encodeURIComponent(subject)}`;
+
+const handle = siteConfig.socials.twitter.split("/").filter(Boolean).pop();
 
 export default function Build9Studio() {
   const [selectedCategory, setSelectedCategory] =
     useState<ServiceCategory>("all");
+  const [openServiceId, setOpenServiceId] = useState<string | null>(
+    services[0].id
+  );
+  const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
 
   const filteredServices = services.filter((s) =>
     selectedCategory === "all" ? true : s.category === selectedCategory
   );
 
+  const handleCategoryChange = (category: ServiceCategory) => {
+    setSelectedCategory(category);
+    const firstMatch = services.find((s) =>
+      category === "all" ? true : s.category === category
+    );
+    setOpenServiceId(firstMatch?.id ?? null);
+  };
+
   return (
-    <div className="space-y-12">
-      {/* ── Hero / Header ────────────────────────────────────────── */}
+    <div className="space-y-0">
+      {/* ── Hero ───────────────────────────────────────── */}
       <motion.section
         initial="hidden"
         animate="visible"
-        className="space-y-6 pb-6 border-b border-border/40"
+        className="pb-10 space-y-5"
       >
         <div className="space-y-3">
           <motion.div
             custom={0}
             variants={fadeUp}
-            className="flex items-center gap-2 flex-wrap"
+            className="flex items-center gap-2.5 flex-wrap"
           >
-            <span className="inline-flex items-center gap-1.5 py-1 px-2.5 rounded-full bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 text-[11px] font-medium tracking-tight">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground">
+              Build9 Labs
+            </h1>
+            <span className="inline-flex items-center gap-1.5 py-1 px-2 rounded-full bg-emerald-500/5 border border-emerald-500/15">
               <span className="relative flex h-1.5 w-1.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
+                <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-500" />
               </span>
-              Available for projects
-            </span>
-            <span className="text-[11px] font-medium text-muted-foreground/80 px-2 py-0.5 rounded bg-secondary/60 border border-border/30">
-              Direct Senior Engineering
+              <span className="text-[10px] font-medium text-emerald-500/90 uppercase tracking-tight">
+                Available for projects
+              </span>
             </span>
           </motion.div>
 
-          <motion.h1
+          <motion.p
             custom={1}
             variants={fadeUp}
-            className="text-3xl sm:text-4xl font-semibold tracking-tight text-foreground"
+            className="text-sm text-foreground/85 leading-relaxed max-w-xl"
           >
-            Build9 Labs
-          </motion.h1>
-
-          <motion.p
-            custom={2}
-            variants={fadeUp}
-            className="text-base sm:text-lg text-foreground/85 font-medium leading-snug max-w-2xl"
-          >
-            Engineering studio and applied AI lab. We design, architect, and
-            ship custom software, autonomous AI agents, and enterprise LLM
-            integrations.
-          </motion.p>
-
-          <motion.p
-            custom={3}
-            variants={fadeUp}
-            className="text-sm text-muted-foreground leading-relaxed max-w-xl"
-          >
-            Founded and led by{" "}
+            Applied AI and software engineering studio led by{" "}
             <Link
               href="/"
-              className="text-foreground underline underline-offset-4 decoration-border hover:decoration-muted-foreground transition-colors"
+              className="underline underline-offset-4 decoration-border hover:decoration-foreground/60 transition-colors"
             >
-              Aman Agarwal
+              {siteConfig.profile.name}
             </Link>
-            . No account managers, no junior handoffs, no agency fluff. Direct,
-            high-velocity technical execution from system architecture to
-            shipped production software.
+            . Designing and shipping custom products, AI agents, and production
+            LLM systems—directly, without agency overhead.
           </motion.p>
         </div>
 
-        {/* Action Buttons */}
         <motion.div
-          custom={4}
+          custom={2}
           variants={fadeUp}
           className="flex flex-wrap items-center gap-3 pt-1"
         >
           <a
-            href="mailto:amanagarwalx1@gmail.com?subject=Build9%20Labs%20Project%20Inquiry"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-background bg-foreground hover:bg-foreground/90 rounded-md px-4 py-2 transition-all duration-200 active:scale-[0.98]"
+            href={emailHref("Build9 Labs Project Inquiry")}
+            className="inline-flex items-center gap-1.5 text-xs font-medium text-background bg-foreground hover:bg-foreground/90 rounded-md px-3.5 py-2 transition-colors"
           >
-            <Mail size={13} />
+            <Mail size={13} aria-hidden="true" />
             Start a project
           </a>
           <a
             href="#services"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground bg-secondary/60 hover:bg-secondary border border-border/40 rounded-md px-3.5 py-2 transition-colors"
+            className="inline-flex items-center gap-1 text-xs font-medium text-foreground bg-secondary hover:bg-secondary/80 border border-border/60 rounded-md px-3 py-2 transition-colors"
           >
-            Explore services
-            <ArrowRight size={12} />
+            Services
+            <ArrowRight size={12} aria-hidden="true" />
           </a>
           <Link
             href="/work"
-            className="inline-flex items-center gap-1.5 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors px-2 py-2"
+            className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors px-1 py-2"
           >
-            View past builds
-            <ArrowUpRight size={13} />
+            Past work
+            <ArrowUpRight size={12} aria-hidden="true" />
           </Link>
         </motion.div>
       </motion.section>
 
-      {/* ── Operating Model / No-BS Philosophy ───────────────────── */}
-      <section className="space-y-4">
-        <div className="flex items-center justify-between">
-          <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-widest">
-            The Operating Model
-          </span>
-          <span className="text-xs text-muted-foreground/60 font-mono">
-            ENGINEERING-FIRST
-          </span>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-          {operatingPrinciples.map((principle, idx) => (
-            <motion.div
-              key={principle.title}
-              custom={idx}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-20px" }}
-              variants={fadeUp}
-              className="p-4 rounded-xl border border-border/40 bg-secondary/15 hover:bg-secondary/25 transition-colors space-y-2"
-            >
-              <div className="flex items-center gap-2 text-foreground font-medium text-sm">
-                <principle.icon size={15} className="text-muted-foreground" />
-                <span>{principle.title}</span>
-              </div>
-              <p className="text-[12.5px] text-muted-foreground leading-relaxed">
-                {principle.description}
-              </p>
-            </motion.div>
-          ))}
+      {/* ── Principles ─────────────────────────────────── */}
+      <section className="py-8 border-t border-border/40">
+        <div className="grid grid-cols-1 sm:grid-cols-[96px_1fr] gap-x-6 gap-y-4">
+          <h2 className="text-[11px] font-medium text-muted-foreground uppercase tracking-widest pt-0.5">
+            Approach
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
+            {principles.map((item, idx) => (
+              <motion.div
+                key={item.title}
+                custom={idx}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, margin: "-30px" }}
+                variants={fadeUp}
+                className="space-y-1"
+              >
+                <h3 className="flex items-center gap-2 text-sm font-medium text-foreground">
+                  <item.icon
+                    size={14}
+                    className="text-muted-foreground shrink-0"
+                    aria-hidden="true"
+                  />
+                  {item.title}
+                </h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  {item.description}
+                </p>
+              </motion.div>
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* ── Services Umbrella ────────────────────────────────────── */}
-      <section id="services" className="space-y-6 pt-4 border-t border-border/40">
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-widest">
-              Services Umbrella
-            </span>
-            <span className="text-xs text-muted-foreground/60 font-mono">
-              APPLIED AI &amp; SOFTWARE
-            </span>
-          </div>
-          <h2 className="text-xl font-semibold tracking-tight text-foreground">
-            What We Build
+      {/* ── Services ───────────────────────────────────── */}
+      <section id="services" className="py-8 border-t border-border/40 scroll-mt-20">
+        <div className="grid grid-cols-1 sm:grid-cols-[96px_1fr] gap-x-6 gap-y-4">
+          <h2 className="text-[11px] font-medium text-muted-foreground uppercase tracking-widest pt-1">
+            Services
           </h2>
-          <p className="text-sm text-muted-foreground max-w-lg leading-relaxed">
-            Detailed engineering solutions tailored for startups and scaling
-            companies. Every service is delivered with production-ready
-            architecture, strict testing, and clean documentation.
-          </p>
-        </div>
 
-        {/* Filter Pills */}
-        <div className="flex flex-wrap gap-1.5 pt-1">
-          {[
-            { id: "all", label: "All Services" },
-            { id: "ai", label: "AI & LLM Integrations" },
-            { id: "software", label: "Software & Systems" },
-            { id: "mvp", label: "0-to-1 MVPs" },
-          ].map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => setSelectedCategory(cat.id as ServiceCategory)}
-              className={[
-                "px-3 py-1 rounded-md text-xs font-medium transition-all duration-150",
-                selectedCategory === cat.id
-                  ? "bg-foreground text-background"
-                  : "text-muted-foreground hover:text-foreground bg-secondary/60 hover:bg-secondary",
-              ].join(" ")}
-            >
-              {cat.label}
-            </button>
-          ))}
-        </div>
-
-        {/* Service Cards */}
-        <div className="space-y-6 pt-2">
-          <AnimatePresence mode="wait">
-            <motion.div
-              key={selectedCategory}
-              initial={{ opacity: 0, y: 6 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: -4 }}
-              transition={{ duration: 0.25, ease }}
-              className="space-y-6"
-            >
-              {filteredServices.map((service, idx) => (
-                <div
-                  key={service.id}
-                  className="rounded-xl border border-border/50 bg-secondary/10 p-5 sm:p-6 space-y-5"
+          <div className="space-y-5">
+            {/* Filter pills */}
+            <div className="flex flex-wrap gap-1.5">
+              {serviceFilters.map((cat) => (
+                <button
+                  key={cat.id}
+                  type="button"
+                  aria-pressed={selectedCategory === cat.id}
+                  onClick={() => handleCategoryChange(cat.id)}
+                  className={[
+                    "px-3 py-1 rounded-md text-xs font-medium transition-all duration-150",
+                    selectedCategory === cat.id
+                      ? "bg-foreground text-background"
+                      : "text-muted-foreground hover:text-foreground bg-secondary/60 hover:bg-secondary",
+                  ].join(" ")}
                 >
-                  {/* Top Bar */}
-                  <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2 pb-3 border-b border-border/30">
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <h3 className="text-base sm:text-lg font-semibold text-foreground tracking-tight">
-                          {service.title}
-                        </h3>
-                        <span className="text-[10px] font-medium text-muted-foreground/80 px-2 py-0.5 rounded bg-secondary/80 border border-border/40">
-                          {service.badge}
-                        </span>
-                      </div>
-                      <p className="text-xs text-muted-foreground font-medium">
-                        {service.tagline}
-                      </p>
-                    </div>
+                  {cat.label}
+                </button>
+              ))}
+            </div>
 
-                    <a
-                      href={`mailto:amanagarwalx1@gmail.com?subject=Inquiry:%20${encodeURIComponent(
-                        service.title
-                      )}`}
-                      className="inline-flex items-center gap-1 text-xs text-foreground/80 hover:text-foreground font-medium self-start sm:self-auto group"
-                    >
-                      Inquire on this
-                      <ArrowRight
-                        size={12}
-                        className="transition-transform group-hover:translate-x-0.5"
-                      />
-                    </a>
-                  </div>
-
-                  {/* Summary */}
-                  <p className="text-sm text-foreground/80 leading-relaxed">
-                    {service.description}
-                  </p>
-
-                  {/* Capabilities Breakdown */}
-                  <div className="space-y-3">
-                    <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider block">
-                      Core Capabilities
-                    </span>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                      {service.capabilities.map((cap) => (
-                        <div
-                          key={cap.name}
-                          className="p-3 rounded-lg bg-background/60 border border-border/30 space-y-1"
-                        >
-                          <div className="flex items-center gap-1.5 text-xs font-semibold text-foreground">
-                            <span className="w-1.5 h-1.5 rounded-full bg-foreground/60 flex-shrink-0" />
-                            <span>{cap.name}</span>
+            {/* Accordion list */}
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={selectedCategory}
+                initial={{ opacity: 0, y: 4 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -4 }}
+                transition={{ duration: 0.2, ease }}
+                className="divide-y divide-border/40 border-t border-b border-border/40"
+              >
+                {filteredServices.map((service) => {
+                  const isOpen = openServiceId === service.id;
+                  return (
+                    <div key={service.id}>
+                      <button
+                        type="button"
+                        aria-expanded={isOpen}
+                        aria-controls={`service-panel-${service.id}`}
+                        onClick={() =>
+                          setOpenServiceId(isOpen ? null : service.id)
+                        }
+                        className="group w-full py-4 flex items-start justify-between gap-4 text-left"
+                      >
+                        <div className="space-y-1 min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <h3 className="text-sm font-semibold text-foreground group-hover:text-foreground/90">
+                              {service.title}
+                            </h3>
+                            <span className="text-[10px] font-medium text-muted-foreground/75 px-1.5 py-0.5 rounded bg-secondary/80 border border-border/30">
+                              {service.badge}
+                            </span>
                           </div>
-                          <p className="text-[12px] text-muted-foreground leading-relaxed pl-3">
-                            {cap.detail}
+                          <p className="text-xs text-muted-foreground leading-relaxed">
+                            {service.tagline}
                           </p>
                         </div>
-                      ))}
-                    </div>
-                  </div>
+                        <ChevronDown
+                          size={16}
+                          aria-hidden="true"
+                          className={`text-muted-foreground shrink-0 mt-0.5 transition-transform duration-200 ${
+                            isOpen ? "rotate-180 text-foreground" : ""
+                          }`}
+                        />
+                      </button>
 
-                  {/* Deliverables & Tech */}
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-2 border-t border-border/30">
-                    <div className="space-y-2">
-                      <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider block">
-                        Concrete Deliverables
-                      </span>
-                      <ul className="space-y-1.5">
-                        {service.deliverables.map((item) => (
-                          <li
-                            key={item}
-                            className="flex items-start gap-2 text-[12px] text-muted-foreground leading-snug"
+                      <AnimatePresence initial={false}>
+                        {isOpen && (
+                          <motion.div
+                            id={`service-panel-${service.id}`}
+                            initial={{ opacity: 0, height: 0 }}
+                            animate={{ opacity: 1, height: "auto" }}
+                            exit={{ opacity: 0, height: 0 }}
+                            transition={{ duration: 0.25, ease }}
+                            className="overflow-hidden"
                           >
-                            <CheckCircle2
-                              size={13}
-                              className="text-foreground/70 flex-shrink-0 mt-0.5"
-                            />
-                            <span>{item}</span>
-                          </li>
-                        ))}
-                      </ul>
-                    </div>
+                            <div className="pb-5 space-y-5">
+                              <p className="text-[13px] text-foreground/80 leading-relaxed max-w-xl">
+                                {service.description}
+                              </p>
 
-                    <div className="space-y-2">
-                      <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider block">
-                        Stack &amp; Ecosystem
-                      </span>
-                      <div className="flex flex-wrap gap-1.5">
-                        {service.tech.map((t) => (
-                          <span
-                            key={t}
-                            className="text-[11px] font-mono px-2 py-0.5 rounded bg-background/80 border border-border/40 text-foreground/80"
-                          >
-                            {t}
-                          </span>
-                        ))}
-                      </div>
+                              {/* Capabilities */}
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-3.5">
+                                {service.capabilities.map((cap) => (
+                                  <div key={cap.name} className="space-y-0.5">
+                                    <p className="text-xs font-medium text-foreground">
+                                      {cap.name}
+                                    </p>
+                                    <p className="text-xs text-muted-foreground leading-relaxed">
+                                      {cap.detail}
+                                    </p>
+                                  </div>
+                                ))}
+                              </div>
+
+                              {/* Deliverables & Stack */}
+                              <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-4 pt-3 border-t border-border/25">
+                                <div className="space-y-2">
+                                  <p className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground/70">
+                                    Deliverables
+                                  </p>
+                                  <ul className="space-y-1.5">
+                                    {service.deliverables.map((item) => (
+                                      <li
+                                        key={item}
+                                        className="flex items-start gap-2 text-xs text-muted-foreground leading-snug"
+                                      >
+                                        <Check
+                                          size={12}
+                                          className="text-foreground/60 shrink-0 mt-0.5"
+                                          aria-hidden="true"
+                                        />
+                                        <span>{item}</span>
+                                      </li>
+                                    ))}
+                                  </ul>
+                                </div>
+
+                                <div className="space-y-2 flex flex-col justify-between gap-4">
+                                  <div className="space-y-2">
+                                    <p className="text-[10px] font-medium uppercase tracking-widest text-muted-foreground/70">
+                                      Stack
+                                    </p>
+                                    <p className="text-xs text-foreground/75 leading-relaxed">
+                                      {service.tech.join(" · ")}
+                                    </p>
+                                  </div>
+
+                                  <a
+                                    href={emailHref(
+                                      `Build9 Labs — ${service.title}`
+                                    )}
+                                    className="group inline-flex items-center gap-1 text-xs font-medium text-foreground hover:text-muted-foreground transition-colors w-fit"
+                                  >
+                                    Inquire about this
+                                    <ArrowRight
+                                      size={12}
+                                      aria-hidden="true"
+                                      className="transition-transform group-hover:translate-x-0.5"
+                                    />
+                                  </a>
+                                </div>
+                              </div>
+                            </div>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
                     </div>
-                  </div>
-                </div>
-              ))}
-            </motion.div>
-          </AnimatePresence>
+                  );
+                })}
+              </motion.div>
+            </AnimatePresence>
+          </div>
         </div>
       </section>
 
-      {/* ── Engagement Models ────────────────────────────────────── */}
-      <section className="space-y-6 pt-4 border-t border-border/40">
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-widest">
-              Engagement Models
-            </span>
-            <span className="text-xs text-muted-foreground/60 font-mono">
-              COLLABORATION
-            </span>
-          </div>
-          <h2 className="text-xl font-semibold tracking-tight text-foreground">
-            How We Work Together
+      {/* ── Engagement ─────────────────────────────────── */}
+      <section className="py-8 border-t border-border/40">
+        <div className="grid grid-cols-1 sm:grid-cols-[96px_1fr] gap-x-6 gap-y-4">
+          <h2 className="text-[11px] font-medium text-muted-foreground uppercase tracking-widest pt-0.5">
+            Models
           </h2>
-          <p className="text-sm text-muted-foreground max-w-lg leading-relaxed">
-            Straightforward working arrangements without complex agency
-            contracts or bloated overhead.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          {engagementModels.map((model, idx) => (
-            <motion.div
-              key={model.name}
-              custom={idx}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-20px" }}
-              variants={fadeUp}
-              className="p-5 rounded-xl border border-border/40 bg-secondary/10 flex flex-col justify-between space-y-4"
-            >
-              <div className="space-y-2">
-                <div className="flex items-center justify-between">
+          <div className="divide-y divide-border/35">
+            {engagementModels.map((model, idx) => (
+              <motion.div
+                key={model.name}
+                custom={idx}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, margin: "-30px" }}
+                variants={fadeUp}
+                className="py-5 first:pt-0 last:pb-0 space-y-2.5"
+              >
+                <div className="flex items-baseline justify-between gap-4 flex-wrap">
                   <h3 className="text-sm font-semibold text-foreground">
                     {model.name}
                   </h3>
-                  <span className="text-[10px] font-mono font-medium text-muted-foreground px-2 py-0.5 rounded bg-secondary/80 border border-border/30">
+                  <span className="text-[11px] font-medium text-muted-foreground/70 tabular-nums">
                     {model.duration}
                   </span>
                 </div>
-                <p className="text-xs font-medium text-foreground/85">
-                  {model.tagline}
-                </p>
-                <p className="text-[12px] text-muted-foreground leading-relaxed pt-1">
+                <p className="text-xs text-muted-foreground leading-relaxed max-w-lg">
                   {model.description}
                 </p>
-
-                <div className="pt-3 border-t border-border/30 space-y-1.5">
-                  {model.features.map((feat) => (
-                    <div
-                      key={feat}
-                      className="flex items-start gap-1.5 text-[11.5px] text-muted-foreground leading-snug"
+                <ul className="space-y-1 pt-0.5">
+                  {model.points.map((point) => (
+                    <li
+                      key={point}
+                      className="flex items-start gap-2 text-xs text-foreground/75 leading-snug"
                     >
-                      <CheckCircle2
+                      <Check
                         size={12}
-                        className="text-foreground/70 flex-shrink-0 mt-0.5"
+                        className="text-muted-foreground shrink-0 mt-0.5"
+                        aria-hidden="true"
                       />
-                      <span>{feat}</span>
-                    </div>
+                      <span>{point}</span>
+                    </li>
                   ))}
-                </div>
-              </div>
-
-              <a
-                href={`mailto:amanagarwalx1@gmail.com?subject=Build9%20Labs%20-${encodeURIComponent(
-                  model.name
-                )}`}
-                className="inline-flex items-center justify-center gap-1 text-xs font-medium text-foreground hover:text-background bg-secondary/70 hover:bg-foreground rounded-lg py-2 transition-all duration-200"
-              >
-                Inquire for {model.name.split(" ")[0]}
-                <ArrowRight size={11} />
-              </a>
-            </motion.div>
-          ))}
-        </div>
-      </section>
-
-      {/* ── Technical Stack Matrix ──────────────────────────────── */}
-      <section className="space-y-5 pt-4 border-t border-border/40">
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-widest">
-              Technical Matrix
-            </span>
-            <span className="text-xs text-muted-foreground/60 font-mono">
-              TOOLS &amp; RUNTIMES
-            </span>
-          </div>
-          <h2 className="text-xl font-semibold tracking-tight text-foreground">
-            Technologies We Master
-          </h2>
-          <p className="text-sm text-muted-foreground max-w-lg leading-relaxed">
-            We pick tools optimized for production stability, developer
-            velocity, and minimal ongoing operational maintenance.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-          {techStack.map((group, idx) => (
-            <motion.div
-              key={group.category}
-              custom={idx}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-20px" }}
-              variants={fadeUp}
-              className="p-4 rounded-xl border border-border/40 bg-secondary/15 space-y-3"
-            >
-              <span className="text-xs font-semibold text-foreground tracking-tight flex items-center gap-1.5">
-                <Terminal size={13} className="text-muted-foreground" />
-                {group.category}
-              </span>
-              <div className="flex flex-wrap gap-1.5">
-                {group.items.map((item) => (
-                  <span
-                    key={item}
-                    className="text-[11.5px] text-foreground/80 bg-background/70 border border-border/30 rounded px-2 py-0.5 font-mono"
+                </ul>
+                <div className="pt-1">
+                  <a
+                    href={emailHref(`Build9 Labs — ${model.name}`)}
+                    className="group inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
                   >
-                    {item}
-                  </span>
-                ))}
+                    Discuss {model.name.toLowerCase()}
+                    <ArrowRight
+                      size={12}
+                      aria-hidden="true"
+                      className="transition-transform group-hover:translate-x-0.5"
+                    />
+                  </a>
+                </div>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Process ────────────────────────────────────── */}
+      <section className="py-8 border-t border-border/40">
+        <div className="grid grid-cols-1 sm:grid-cols-[96px_1fr] gap-x-6 gap-y-4">
+          <h2 className="text-[11px] font-medium text-muted-foreground uppercase tracking-widest pt-0.5">
+            Process
+          </h2>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-6 gap-y-5">
+            {processSteps.map((step, idx) => (
+              <motion.div
+                key={step.title}
+                custom={idx}
+                initial="hidden"
+                whileInView="visible"
+                viewport={{ once: true, margin: "-30px" }}
+                variants={fadeUp}
+                className="space-y-1 border-l border-border/60 pl-3.5"
+              >
+                <h3 className="text-sm font-medium text-foreground">
+                  {step.title}
+                </h3>
+                <p className="text-xs text-muted-foreground leading-relaxed">
+                  {step.detail}
+                </p>
+              </motion.div>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      {/* ── Stack ──────────────────────────────────────── */}
+      <section className="py-8 border-t border-border/40">
+        <div className="grid grid-cols-1 sm:grid-cols-[96px_1fr] gap-x-6 gap-y-4">
+          <h2 className="text-[11px] font-medium text-muted-foreground uppercase tracking-widest pt-0.5">
+            Stack
+          </h2>
+          <div className="divide-y divide-border/30">
+            {techStack.map((group) => (
+              <div
+                key={group.category}
+                className="grid grid-cols-1 sm:grid-cols-[88px_1fr] gap-x-4 gap-y-1 py-2.5 first:pt-0 last:pb-0"
+              >
+                <span className="text-xs font-medium text-foreground/85">
+                  {group.category}
+                </span>
+                <span className="text-xs text-muted-foreground leading-relaxed">
+                  {group.items}
+                </span>
               </div>
-            </motion.div>
-          ))}
+            ))}
+          </div>
         </div>
       </section>
 
-      {/* ── 4-Step Process ───────────────────────────────────────── */}
-      <section className="space-y-5 pt-4 border-t border-border/40">
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-widest">
-              The Process
-            </span>
-            <span className="text-xs text-muted-foreground/60 font-mono">
-              HOW WE SHIP
-            </span>
-          </div>
-          <h2 className="text-xl font-semibold tracking-tight text-foreground">
-            From Spec to Production
+      {/* ── FAQ ────────────────────────────────────────── */}
+      <section className="py-8 border-t border-border/40">
+        <div className="grid grid-cols-1 sm:grid-cols-[96px_1fr] gap-x-6 gap-y-4">
+          <h2 className="text-[11px] font-medium text-muted-foreground uppercase tracking-widest pt-1">
+            FAQ
           </h2>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-4 gap-3">
-          {[
-            {
-              step: "01",
-              title: "Technical Discovery",
-              detail:
-                "30-min deep dive to unpack requirements, constraints, architecture choices, and business goals.",
-            },
-            {
-              step: "02",
-              title: "Architecture & Spec",
-              detail:
-                "Detailed schema design, tech stack selection, milestone deliverables, and fixed scope timeline.",
-            },
-            {
-              step: "03",
-              title: "Rapid Execution",
-              detail:
-                "Continuous commits, branch preview deployments, and weekly shippable progress you can test.",
-            },
-            {
-              step: "04",
-              title: "Handoff & Launch",
-              detail:
-                "Production release, complete repository transfer, full documentation, and warranty period.",
-            },
-          ].map((item, idx) => (
-            <motion.div
-              key={item.step}
-              custom={idx}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-20px" }}
-              variants={fadeUp}
-              className="p-3.5 rounded-xl border border-border/40 bg-secondary/15 space-y-1.5"
-            >
-              <span className="text-[10px] font-mono text-muted-foreground font-semibold">
-                {item.step}
-              </span>
-              <h4 className="text-xs font-semibold text-foreground">
-                {item.title}
-              </h4>
-              <p className="text-[11.5px] text-muted-foreground leading-relaxed">
-                {item.detail}
-              </p>
-            </motion.div>
-          ))}
+          <div className="divide-y divide-border/35 border-t border-b border-border/35">
+            {faqs.map((faq, idx) => {
+              const isOpen = openFaqIndex === idx;
+              return (
+                <div key={faq.q}>
+                  <button
+                    type="button"
+                    aria-expanded={isOpen}
+                    aria-controls={`faq-panel-${idx}`}
+                    onClick={() => setOpenFaqIndex(isOpen ? null : idx)}
+                    className="w-full py-3.5 flex items-center justify-between gap-4 text-left"
+                  >
+                    <h3 className="text-sm font-medium text-foreground">
+                      {faq.q}
+                    </h3>
+                    <ChevronDown
+                      size={15}
+                      aria-hidden="true"
+                      className={`text-muted-foreground shrink-0 transition-transform duration-200 ${
+                        isOpen ? "rotate-180 text-foreground" : ""
+                      }`}
+                    />
+                  </button>
+                  <AnimatePresence initial={false}>
+                    {isOpen && (
+                      <motion.div
+                        id={`faq-panel-${idx}`}
+                        initial={{ opacity: 0, height: 0 }}
+                        animate={{ opacity: 1, height: "auto" }}
+                        exit={{ opacity: 0, height: 0 }}
+                        transition={{ duration: 0.2, ease }}
+                        className="overflow-hidden"
+                      >
+                        <p className="pb-4 text-xs text-muted-foreground leading-relaxed max-w-xl">
+                          {faq.a}
+                        </p>
+                      </motion.div>
+                    )}
+                  </AnimatePresence>
+                </div>
+              );
+            })}
+          </div>
         </div>
       </section>
 
-      {/* ── FAQ ─────────────────────────────────────────────────── */}
-      <section className="space-y-5 pt-4 border-t border-border/40">
-        <div className="space-y-2">
-          <div className="flex items-center justify-between">
-            <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-widest">
-              Frequently Asked Questions
-            </span>
-            <span className="text-xs text-muted-foreground/60 font-mono">
-              FAQ
-            </span>
-          </div>
-          <h2 className="text-xl font-semibold tracking-tight text-foreground">
-            Clear Answers
+      {/* ── Contact ────────────────────────────────────── */}
+      <section className="py-8 border-t border-border/40">
+        <div className="grid grid-cols-1 sm:grid-cols-[96px_1fr] gap-x-6 gap-y-4">
+          <h2 className="text-[11px] font-medium text-muted-foreground uppercase tracking-widest pt-0.5">
+            Contact
           </h2>
-        </div>
-
-        <div className="space-y-3">
-          {faqs.map((faq, idx) => (
-            <motion.div
-              key={faq.q}
-              custom={idx}
-              initial="hidden"
-              whileInView="visible"
-              viewport={{ once: true, margin: "-20px" }}
-              variants={fadeUp}
-              className="p-4 rounded-xl border border-border/40 bg-secondary/10 space-y-1.5"
-            >
-              <h4 className="text-sm font-semibold text-foreground">
-                {faq.q}
-              </h4>
-              <p className="text-[12.5px] text-muted-foreground leading-relaxed">
-                {faq.a}
+          <div className="space-y-4">
+            <div className="space-y-1.5">
+              <h3 className="text-sm font-semibold text-foreground">
+                Have a project in mind?
+              </h3>
+              <p className="text-xs text-muted-foreground leading-relaxed max-w-lg">
+                Send a short note on what you&apos;re building, your target
+                timeline, and whether you have an existing codebase. I reply
+                directly within 24 hours.
               </p>
-            </motion.div>
-          ))}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-4">
+              <a
+                href={emailHref("Build9 Labs Project Inquiry")}
+                className="inline-flex items-center gap-1.5 text-xs font-medium text-background bg-foreground hover:bg-foreground/90 rounded-md px-3.5 py-2 transition-colors"
+              >
+                <Mail size={13} aria-hidden="true" />
+                {siteConfig.profile.email}
+              </a>
+              <a
+                href={siteConfig.socials.twitter}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground transition-colors"
+              >
+                <span>DM @{handle} on X</span>
+                <ArrowUpRight size={12} aria-hidden="true" />
+              </a>
+            </div>
+          </div>
         </div>
       </section>
-
-      {/* ── Intake / Contact CTA ─────────────────────────────────── */}
-      <motion.section
-        initial="hidden"
-        whileInView="visible"
-        viewport={{ once: true, margin: "-20px" }}
-        variants={fadeUp}
-        className="p-6 sm:p-8 rounded-2xl border border-border/60 bg-secondary/20 space-y-6"
-      >
-        <div className="space-y-2">
-          <div className="flex items-center gap-2">
-            <span className="relative flex h-2 w-2">
-              <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-              <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-            </span>
-            <span className="text-xs font-mono font-medium text-muted-foreground uppercase tracking-wider">
-              Currently accepting projects
-            </span>
-          </div>
-
-          <h3 className="text-xl sm:text-2xl font-semibold tracking-tight text-foreground">
-            Have a project in mind? Let's build it.
-          </h3>
-          <p className="text-sm text-muted-foreground max-w-lg leading-relaxed">
-            Whether you need a custom AI integration, an autonomous agent
-            pipeline, or a complete 0-to-1 software product built from scratch,
-            reach out directly to discuss scope and timelines.
-          </p>
-        </div>
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 pt-1">
-          <div className="p-4 rounded-xl bg-background/80 border border-border/40 space-y-2">
-            <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider block">
-              Direct Contact
-            </span>
-            <a
-              href="mailto:amanagarwalx1@gmail.com?subject=Build9%20Labs%20Project%20Inquiry"
-              className="text-sm font-medium text-foreground hover:underline underline-offset-4 flex items-center gap-1.5"
-            >
-              <Mail size={14} className="text-muted-foreground" />
-              amanagarwalx1@gmail.com
-            </a>
-            <p className="text-[11.5px] text-muted-foreground">
-              Direct reply within 24 hours. No sales spam.
-            </p>
-          </div>
-
-          <div className="p-4 rounded-xl bg-background/80 border border-border/40 space-y-2">
-            <span className="text-[11px] font-medium text-muted-foreground uppercase tracking-wider block">
-              Quick Pitch / DM
-            </span>
-            <a
-              href="https://x.com/amanagarwalx"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-sm font-medium text-foreground hover:underline underline-offset-4 flex items-center gap-1.5"
-            >
-              <span>@amanagarwalx on X</span>
-              <ArrowUpRight size={13} className="text-muted-foreground" />
-            </a>
-            <p className="text-[11.5px] text-muted-foreground">
-              DMs open for quick technical syncs and questions.
-            </p>
-          </div>
-        </div>
-
-        <div className="pt-2 border-t border-border/30">
-          <p className="text-[12px] text-muted-foreground leading-relaxed">
-            <span className="font-medium text-foreground">What helps:</span> A
-            short 2–3 sentence overview of what you're building, target
-            timeline, whether you have an existing codebase or starting fresh,
-            and any preferred stack constraints.
-          </p>
-        </div>
-      </motion.section>
     </div>
   );
 }

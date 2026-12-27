@@ -2,9 +2,9 @@ import type { Metadata } from "next";
 import Build9Studio from "./build9";
 
 export const metadata: Metadata = {
-  title: "Build9 Labs | Software Engineering & Applied AI Studio",
+  title: "Build9 Labs",
   description:
-    "Engineering studio and applied AI lab by Aman Agarwal. Bespoke software systems, autonomous AI agents, production RAG pipelines, and scalable full-stack applications.",
+    "Engineering studio and applied AI lab by Aman Agarwal. Custom software systems, AI agents, production RAG pipelines, and full-stack products.",
   keywords: [
     "Build9 Labs",
     "Build9",

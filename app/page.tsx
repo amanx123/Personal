@@ -5,11 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { siteConfig } from "@/app/site.config";
-import {
-  featuredGames,
-  gameGenreLabels,
-  gameStatusLabels,
-} from "@/app/games/gamesData";
+import { featuredGames } from "@/app/games/gamesData";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -312,7 +308,7 @@ export default function Home() {
           initial={{ opacity: 0, scale: 0.96 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.5, ease, delay: 0.1 }}
-          className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-muted flex-shrink-0 ring-1 ring-border/50"
+          className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-muted flex-shrink-0 ring-1 ring-border/50 lg:hidden"
         >
             <Image
               src="/me.jpg"
@@ -496,64 +492,36 @@ export default function Home() {
           >
             Games
           </motion.span>
+          <div className="space-y-3">
+            <motion.div
+              custom={1}
+              variants={fadeUp}
+              className="flex flex-wrap gap-x-4 gap-y-2"
+            >
+              {featuredGames.map((game) => {
+                const href = game.playUrl ?? "/games";
+                const isExternal = href.startsWith("http");
 
-          <div className="space-y-0.5">
-            {featuredGames.map((game, i) => {
-              const href = game.playUrl ?? "/games";
-              const isExternal = href.startsWith("http");
-
-              return (
-                <motion.div key={game.slug} custom={i + 1} variants={fadeUp}>
+                return (
                   <Link
+                    key={game.slug}
                     href={href}
                     {...(isExternal
                       ? { target: "_blank", rel: "noopener noreferrer" }
                       : {})}
-                    className="group relative -mx-3 flex items-start justify-between gap-4 px-3 py-3.5 rounded-xl hover:bg-muted/40 transition-all duration-300"
+                    className="text-sm text-foreground/75 hover:text-foreground transition-colors leading-relaxed"
                   >
-                    <div className="space-y-0.5 min-w-0">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className="text-sm font-medium text-foreground group-hover:text-foreground transition-colors">
-                          {game.title}
-                        </span>
-                        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 px-1.5 py-0.5 rounded bg-secondary/80 border border-border/30 flex-shrink-0">
-                          {game.status === "live" && (
-                            <span
-                              className="h-1.5 w-1.5 rounded-full bg-emerald-500"
-                              aria-hidden="true"
-                            />
-                          )}
-                          {gameStatusLabels[game.status]}
-                        </span>
-                        <ArrowUpRight
-                          size={12}
-                          aria-hidden="true"
-                          className="text-muted-foreground/60 group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300 flex-shrink-0"
-                        />
-                      </div>
-                      <p className="text-[13px] text-muted-foreground leading-relaxed">
-                        {game.description}
-                      </p>
-                    </div>
-                    <div className="flex-shrink-0 flex flex-col items-end gap-1 pt-0.5">
-                      <span className="text-[10px] font-medium text-muted-foreground/50 whitespace-nowrap">
-                        {gameGenreLabels[game.genre]}
-                      </span>
-                      <span className="text-[11px] font-medium text-muted-foreground/40 tabular-nums whitespace-nowrap group-hover:text-muted-foreground/60 transition-colors">
-                        {game.year}
-                      </span>
-                    </div>
+                    {game.title}
                   </Link>
-                </motion.div>
-              );
-            })}
-
-            <motion.div custom={featuredGames.length + 1} variants={fadeUp}>
+                );
+              })}
+            </motion.div>
+            <motion.div custom={2} variants={fadeUp}>
               <Link
                 href="/games"
-                className="group inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors pt-4 pb-1"
+                className="group inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
               >
-                All games
+                Explore games
                 <ArrowRight
                   size={12}
                   aria-hidden="true"

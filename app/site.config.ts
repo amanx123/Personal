@@ -1,8 +1,49 @@
+export type NavGroup = "main" | "explore" | "more";
+
+export interface NavItem {
+  name: string;
+  path: string;
+  group: NavGroup;
+  primary?: boolean;
+}
+
 const features = {
   showImpact: false,
   showResearch: false,
   showGames: true,
 };
+
+const nav: NavItem[] = [
+  // Main
+  { name: "home", path: "/", group: "main", primary: true },
+  { name: "work", path: "/work", group: "main", primary: true },
+  { name: "build9", path: "/build9", group: "main", primary: true },
+
+  // Explore
+  { name: "blog", path: "/blogs", group: "explore", primary: true },
+  { name: "knowledge", path: "/knowledge", group: "explore" },
+  ...(features.showGames
+    ? [{ name: "games", path: "/games", group: "explore" as const, primary: true }]
+    : []),
+  { name: "fun", path: "/fun", group: "explore" },
+  { name: "tools", path: "/tools", group: "explore" },
+  ...(features.showResearch
+    ? [{ name: "research", path: "/research", group: "explore" as const }]
+    : []),
+
+  // More
+  { name: "videos", path: "/videos", group: "more" },
+  { name: "visuals", path: "/visuals", group: "more" },
+  { name: "resources", path: "/resources", group: "more" },
+  { name: "products", path: "/products", group: "more" },
+  { name: "gear", path: "/gear", group: "more" },
+];
+
+export const navGroups: { id: NavGroup; label?: string }[] = [
+  { id: "main" },
+  { id: "explore", label: "Explore" },
+  { id: "more", label: "More" },
+];
 
 export const siteConfig = {
   features,
@@ -39,22 +80,7 @@ export const siteConfig = {
     discord: "https://discord.gg/your-link",
     telegram: "https://t.me/your-link",
   },
-  nav: [
-    { name: "home", path: "/" },
-    { name: "work", path: "/work" },
-    { name: "build9", path: "/build9" },
-    ...(features.showResearch ? [{ name: "research", path: "/research" }] : []),
-    { name: "fun", path: "/fun" },
-    ...(features.showGames ? [{ name: "games", path: "/games" }] : []),
-    { name: "blog", path: "/blogs" },
-    { name: "knowledge", path: "/knowledge" },
-    { name: "tools", path: "/tools" },
-    { name: "visuals", path: "/visuals" },
-    { name: "videos", path: "/videos" },
-    { name: "resources", path: "/resources" },
-    { name: "products", path: "/products" },
-    { name: "gear", path: "/gear" },
-  ],
+  nav,
   pages: {
     work: {
       title: "Work",
