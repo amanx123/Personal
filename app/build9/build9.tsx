@@ -404,7 +404,7 @@ export default function Build9Studio() {
                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                 <span className="relative inline-flex rounded-full h-1.5 w-1.5 bg-emerald-400"></span>
               </span>
-              Available for Q1/Q2 Engagements
+              Available for projects
             </span>
             <span className="text-[11px] font-medium text-muted-foreground/80 px-2 py-0.5 rounded bg-secondary/60 border border-border/30">
               Direct Senior Engineering

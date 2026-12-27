@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
+import { siteConfig } from "@/app/site.config";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -308,13 +309,14 @@ export default function Home() {
           transition={{ duration: 0.5, ease, delay: 0.1 }}
           className="relative w-16 h-16 sm:w-20 sm:h-20 rounded-full overflow-hidden bg-muted flex-shrink-0 ring-1 ring-border/50"
         >
-          <Image
-            src="/me.jpg"
-            alt="Aman Agarwal"
-            fill
-            priority
-            className="object-cover grayscale hover:grayscale-0 transition-all duration-700"
-          />
+            <Image
+              src="/me.jpg"
+              alt="Aman Agarwal"
+              fill
+              sizes="(min-width: 640px) 80px, 64px"
+              priority
+              className="object-cover grayscale hover:grayscale-0 transition-all duration-700"
+            />
         </motion.div>
       </section>
 
@@ -365,6 +367,7 @@ export default function Home() {
       </section>
 
       {/* ── Highlights & Achievements ──────────────────── */}
+      {siteConfig.features.showImpact && (
       <section className="py-8 border-t border-border/40">
         <motion.div
           initial="hidden"
@@ -407,6 +410,7 @@ export default function Home() {
           </div>
         </motion.div>
       </section>
+      )}
 
       {/* ── Selected Work ──────────────────────────────── */}
       <section className="py-8 border-t border-border/40">
@@ -429,7 +433,9 @@ export default function Home() {
               <motion.div key={project.title} custom={i + 1} variants={fadeUp}>
                 <Link
                   href={project.link}
-                  target="_blank"
+                  {...(project.link.startsWith("http")
+                    ? { target: "_blank", rel: "noopener noreferrer" }
+                    : {})}
                   className="group relative -mx-3 flex items-start justify-between gap-4 px-3 py-3.5 rounded-xl hover:bg-muted/40 transition-all duration-300"
                 >
                   <div className="space-y-0.5 min-w-0">
@@ -470,6 +476,7 @@ export default function Home() {
       </section>
 
       {/* ── Research & Deep Tech ─────────────────────────── */}
+      {siteConfig.features.showResearch && (
       <section className="py-8 border-t border-border/40">
         <motion.div
           initial="hidden"
@@ -533,6 +540,7 @@ export default function Home() {
           </div>
         </motion.div>
       </section>
+      )}
 
       {/* ── Stack ──────────────────────────────────────── */}
       <section className="py-8 border-t border-border/40">

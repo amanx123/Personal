@@ -1,4 +1,10 @@
+const features = {
+  showImpact: false,
+  showResearch: false,
+};
+
 export const siteConfig = {
+  features,
   metadata: {
     title: "Aman Agarwal",
     description: "Engineer & Founder. I build software and startups.",
@@ -36,7 +42,7 @@ export const siteConfig = {
     { name: "home", path: "/" },
     { name: "work", path: "/work" },
     { name: "build9", path: "/build9" },
-    { name: "research", path: "/research" },
+    ...(features.showResearch ? [{ name: "research", path: "/research" }] : []),
     { name: "fun", path: "/fun" },
     { name: "blog", path: "/blogs" },
     { name: "knowledge", path: "/knowledge" },
