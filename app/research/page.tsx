@@ -9,7 +9,7 @@ export function generateMetadata(): Metadata {
   }
 
   return {
-    title: "Research & Authored Work | Aman Agarwal",
+    title: "Research & Authored Work",
     description:
       "Papers, books, technical specifications, and systems implementations. Engineering research published across multiple formats.",
   };

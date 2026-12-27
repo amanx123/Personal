@@ -2,7 +2,7 @@ import { Metadata } from "next";
 import { ArrowUpRight } from "lucide-react";
 
 export const metadata: Metadata = {
-  title: "Visuals | Aman Agarwal",
+  title: "Visuals",
   description: "Photography and filmmaking portfolio.",
 };
 

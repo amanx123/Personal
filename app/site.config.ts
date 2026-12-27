@@ -1,6 +1,7 @@
 const features = {
   showImpact: false,
   showResearch: false,
+  showGames: true,
 };
 
 export const siteConfig = {
@@ -44,6 +45,7 @@ export const siteConfig = {
     { name: "build9", path: "/build9" },
     ...(features.showResearch ? [{ name: "research", path: "/research" }] : []),
     { name: "fun", path: "/fun" },
+    ...(features.showGames ? [{ name: "games", path: "/games" }] : []),
     { name: "blog", path: "/blogs" },
     { name: "knowledge", path: "/knowledge" },
     { name: "tools", path: "/tools" },
@@ -69,6 +71,10 @@ export const siteConfig = {
     fun: {
       title: "Fun Builds",
       description: "Experiments, weekend hacks, and side projects.",
+    },
+    games: {
+      title: "Games",
+      description: "Playable experiments, interactive worlds, and browser games.",
     },
     blogs: {
       title: "Writing",

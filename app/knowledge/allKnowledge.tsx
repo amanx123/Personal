@@ -64,7 +64,8 @@ export function AllKnowledge({ allBlogs }: any) {
           {tags.map((t) => (
             <Link
               key={t}
-              href={t === "all" ? "/knowledge" : `/knowledge?tag=${t}`}
+              href={t === "all" ? "/knowledge" : `/knowledge?tag=${encodeURIComponent(t)}`}
+              aria-current={tag === t ? "true" : undefined}
               className={[
                 "px-3 py-1 rounded-md text-xs font-medium transition-all duration-150",
                 tag === t
@@ -72,7 +73,7 @@ export function AllKnowledge({ allBlogs }: any) {
                   : "text-muted-foreground hover:text-foreground bg-secondary/60 hover:bg-secondary",
               ].join(" ")}
             >
-              {t === "all" ? "All" : t}
+              {t.charAt(0).toUpperCase() + t.slice(1)}
             </Link>
           ))}
         </motion.div>

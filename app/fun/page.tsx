@@ -1,9 +1,12 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
+import { ArrowRight } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import Project from "../work/ProjectCard";
 import { projects } from "../work/projects";
+import { siteConfig } from "@/app/site.config";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -67,6 +70,8 @@ export default function FunPage() {
           {categories.map((c) => (
             <button
               key={c.value}
+              type="button"
+              aria-pressed={filter === c.value}
               onClick={() => setFilter(c.value)}
               className={[
                 "px-3 py-1 rounded-md text-xs font-medium transition-all duration-150",
@@ -110,6 +115,25 @@ export default function FunPage() {
           )}
         </motion.div>
       </AnimatePresence>
+
+      {siteConfig.features.showGames && (
+        <div className="pt-4 border-t border-border/40 flex items-center justify-between gap-4">
+          <p className="text-xs text-muted-foreground">
+            Looking for interactive games and playable experiments?
+          </p>
+          <Link
+            href="/games"
+            className="group inline-flex items-center gap-1 text-xs font-medium text-foreground hover:text-muted-foreground transition-colors flex-shrink-0"
+          >
+            Explore games
+            <ArrowRight
+              size={12}
+              aria-hidden="true"
+              className="transition-transform group-hover:translate-x-0.5"
+            />
+          </Link>
+        </div>
+      )}
     </div>
   );
 }

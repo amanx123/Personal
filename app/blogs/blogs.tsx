@@ -113,7 +113,8 @@ export default function Blogs({ allPosts }: BlogsProps) {
           {tags.map((t) => (
             <Link
               key={t}
-              href={t === "all" ? "/blogs" : `/blogs?tag=${t}`}
+              href={t === "all" ? "/blogs" : `/blogs?tag=${encodeURIComponent(t)}`}
+              aria-current={tag === t ? "true" : undefined}
               className={[
                 "px-3 py-1 rounded-md text-xs font-medium transition-all duration-150",
                 tag === t

@@ -98,6 +98,8 @@ export default function VideosPage() {
           {filters.map((f) => (
             <button
               key={f.value}
+              type="button"
+              aria-pressed={filter === f.value}
               onClick={() => setFilter(f.value)}
               className={[
                 "px-3 py-1 rounded-md text-xs font-medium transition-all duration-150",
@@ -226,7 +228,7 @@ export default function VideosPage() {
             </div>
           ) : (
             /* Empty state */
-            <div className="py-2 space-y-6">
+            <div className="py-10 space-y-6">
               <div className="space-y-3">
                 <p className="text-sm text-muted-foreground">
                   No videos published yet.

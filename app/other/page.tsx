@@ -103,6 +103,8 @@ export default function OtherPage() {
           {filters.map((f) => (
             <button
               key={f.value}
+              type="button"
+              aria-pressed={filter === f.value}
               onClick={() => setFilter(f.value)}
               className={[
                 "px-3 py-1 rounded-md text-xs font-medium transition-all duration-150",

@@ -4,7 +4,7 @@ import AllKnowledge from "./allKnowledge";
 import { getAllBlogs } from "./fetchcontent";
 
 export const metadata: Metadata = {
-  title: "Knowledge | Aman Agarwal",
+  title: "Knowledge",
   description: "Notes, learnings, and things I find worth remembering.",
 };
 

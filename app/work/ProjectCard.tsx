@@ -29,10 +29,9 @@ export default function ProjectCard({ project }: ProjectCardProps) {
   return (
     <Dialog>
       <DialogTrigger asChild>
-        <div
-          role="button"
-          tabIndex={0}
-          className="group h-full cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-ring rounded-xl"
+        <button
+          type="button"
+          className="group w-full h-full text-left cursor-pointer outline-none focus-visible:ring-1 focus-visible:ring-ring rounded-xl"
         >
           <div className="relative h-full flex flex-col gap-4 rounded-xl border border-border/40 bg-card/30 p-5 transition-all duration-200 hover:border-border/70 hover:bg-secondary/30">
             {/* Top row */}
@@ -42,11 +41,13 @@ export default function ProjectCard({ project }: ProjectCardProps) {
                   src={project.logoUrl}
                   alt={project.title}
                   fill
+                  sizes="40px"
                   className="object-cover"
                 />
               </div>
               <ArrowUpRight
                 size={14}
+                aria-hidden="true"
                 className="text-muted-foreground opacity-0 group-hover:opacity-60 transition-opacity mt-0.5"
               />
             </div>
@@ -76,7 +77,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
                 ))}
             </div>
           </div>
-        </div>
+        </button>
       </DialogTrigger>
 
       <DialogContent className="max-w-lg border-border/50 bg-background p-0 overflow-hidden">
@@ -87,6 +88,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
               src={project.imageUrl}
               alt={project.title}
               fill
+              sizes="(max-width: 512px) 100vw, 512px"
               className="object-cover opacity-90"
             />
           </div>
@@ -100,6 +102,7 @@ export default function ProjectCard({ project }: ProjectCardProps) {
                   src={project.logoUrl}
                   alt={project.title}
                   fill
+                  sizes="40px"
                   className="object-cover"
                 />
               </div>

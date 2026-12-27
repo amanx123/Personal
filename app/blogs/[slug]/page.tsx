@@ -2,6 +2,7 @@ import { Back } from "@/components/back";
 import ScrollProgress from "@/components/ScrollProgress";
 import { getBySlug } from "../fetchcontent";
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 export async function generateMetadata({
   params,
@@ -25,11 +26,7 @@ export default async function BlogPostPage({
   const blog = await getBySlug(slug);
 
   if (!blog) {
-    return (
-      <div className="py-12">
-        <p className="text-sm text-muted-foreground">Post not found.</p>
-      </div>
-    );
+    notFound();
   }
 
   const publishedAt = blog.frontmatter.publishedAt;
@@ -50,7 +47,7 @@ export default async function BlogPostPage({
           <Back />
 
           <div className="space-y-3">
-            <h1 className="text-xl font-semibold tracking-tight text-foreground leading-snug">
+            <h1 className="text-2xl font-semibold tracking-tight text-foreground leading-snug">
               {blog.frontmatter.title}
             </h1>
 

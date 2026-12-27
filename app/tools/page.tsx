@@ -142,6 +142,8 @@ export default function ToolsPage() {
           {categories.map((c) => (
             <button
               key={c.value}
+              type="button"
+              aria-pressed={filter === c.value}
               onClick={() => setFilter(c.value)}
               className={[
                 "px-3 py-1 rounded-md text-xs font-medium transition-all duration-150",

@@ -2,6 +2,7 @@ import { Back } from "@/components/back";
 import ScrollProgress from "@/components/ScrollProgress";
 import { getBySlug } from "../fetchcontent";
 import { Metadata } from "next";
+import { notFound } from "next/navigation";
 
 export async function generateMetadata({
   params,
@@ -11,9 +12,7 @@ export async function generateMetadata({
   const { slug } = await params;
   const post = await getBySlug(slug);
   return {
-    title: post?.frontmatter.title
-      ? `${post.frontmatter.title} | Aman Agarwal`
-      : "Knowledge | Aman Agarwal",
+    title: post?.frontmatter.title || "Knowledge",
     description: post?.frontmatter.summary,
   };
 }
@@ -27,14 +26,7 @@ export default async function KnowledgePost({
   const post = await getBySlug(slug);
 
   if (!post) {
-    return (
-      <div className="py-12 space-y-3">
-        <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-widest">
-          404
-        </p>
-        <p className="text-sm text-muted-foreground">Entry not found.</p>
-      </div>
-    );
+    notFound();
   }
 
   const publishedAt = post.frontmatter.publishedAt;
@@ -65,7 +57,7 @@ export default async function KnowledgePost({
             )}
           </div>
 
-          <div className="flex items-center gap-3 text-xs text-muted-foreground/60 pt-1 border-t border-border/40 pt-4">
+          <div className="flex items-center gap-3 text-xs text-muted-foreground/60 border-t border-border/40 pt-4">
             {formattedDate && (
               <time dateTime={publishedAt}>{formattedDate}</time>
             )}

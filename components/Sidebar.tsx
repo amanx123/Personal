@@ -11,15 +11,14 @@ import {
   X,
   Github,
   Linkedin,
-  Twitter,
   Youtube,
   Instagram,
 } from "lucide-react";
-import { SiDiscord, SiTelegram } from "react-icons/si";
-import { useState } from "react";
+import { SiDiscord, SiTelegram, SiX } from "react-icons/si";
+import { useEffect, useState } from "react";
 
 const socials = [
-  { icon: Twitter, href: siteConfig.socials.twitter, label: "X (Twitter)" },
+  { icon: SiX, href: siteConfig.socials.twitter, label: "X", filled: true },
   { icon: Github, href: siteConfig.socials.github, label: "GitHub" },
   { icon: Linkedin, href: siteConfig.socials.linkedin, label: "LinkedIn" },
   { icon: Youtube, href: siteConfig.socials.youtube, label: "YouTube" },
@@ -44,6 +43,23 @@ const communities = [
 export default function Sidebar() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [open]);
 
   const isActive = (path: string) => {
     if (path === "/") return pathname === "/";
@@ -76,14 +92,17 @@ export default function Sidebar() {
           </span>
         </Link>
         <button
+          type="button"
           onClick={() => setOpen(!open)}
           aria-label="Toggle menu"
+          aria-expanded={open}
+          aria-controls="mobile-nav"
           className="w-9 h-9 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-all"
         >
           {open ? (
-            <X size={18} strokeWidth={1.75} />
+            <X size={18} strokeWidth={1.75} aria-hidden="true" />
           ) : (
-            <Menu size={18} strokeWidth={1.75} />
+            <Menu size={18} strokeWidth={1.75} aria-hidden="true" />
           )}
         </button>
       </header>
@@ -92,18 +111,19 @@ export default function Sidebar() {
       <AnimatePresence>
         {open && (
           <motion.div
+            id="mobile-nav"
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.2 }}
-            className="lg:hidden fixed inset-0 z-40 bg-background flex flex-col pt-14"
+            className="lg:hidden fixed inset-0 z-40 bg-background flex flex-col pt-14 overflow-y-auto"
           >
             <motion.div
               initial={{ opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               exit={{ opacity: 0, y: 8 }}
               transition={{ duration: 0.25, delay: 0.05 }}
-              className="flex flex-col h-full px-6 py-8 gap-8"
+              className="flex flex-col min-h-full px-6 py-8 gap-8"
             >
               {/* Profile */}
               <div className="flex items-center gap-3.5">
@@ -134,19 +154,24 @@ export default function Sidebar() {
                         aria-label={s.label}
                         className="w-8 h-8 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-all"
                       >
-                        <s.icon size={15} strokeWidth={1.75} />
+                        {s.filled ? (
+                          <s.icon size={13} aria-hidden="true" />
+                        ) : (
+                          <s.icon size={15} strokeWidth={1.75} aria-hidden="true" />
+                        )}
                       </Link>
                     ))}
                   </div>
                 </div>
               </div>
 
-              {/* Nav */}
-              <nav className="flex flex-col gap-1">
+                  {/* Nav */}
+              <nav aria-label="Mobile navigation" className="flex flex-col gap-1">
                 {siteConfig.nav.map((item) => (
                   <Link
                     key={item.path}
                     href={item.path}
+                    aria-current={isActive(item.path) ? "page" : undefined}
                     onClick={() => setOpen(false)}
                     className={cn(
                       "flex items-center py-3 text-[14px] font-medium transition-colors border-b border-border/20",
@@ -168,12 +193,13 @@ export default function Sidebar() {
                     href={c.href!}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => setOpen(false)}
                     className={cn(
                       "flex items-center gap-3.5 px-4 py-3 rounded-xl text-[14px] font-medium border border-border/20 bg-secondary/20 text-muted-foreground transition-all",
                       c.hoverClass
                     )}
                   >
-                    <c.icon size={16} strokeWidth={1.75} />
+                    <c.icon size={16} aria-hidden="true" />
                     {c.name}
                   </Link>
                 ))}
@@ -217,17 +243,22 @@ export default function Sidebar() {
               aria-label={s.label}
               className="w-8 h-8 flex items-center justify-center rounded-lg text-muted-foreground hover:text-foreground hover:bg-secondary/60 transition-all duration-200"
             >
-              <s.icon size={15} strokeWidth={1.75} />
+              {s.filled ? (
+                <s.icon size={13} aria-hidden="true" />
+              ) : (
+                <s.icon size={15} strokeWidth={1.75} aria-hidden="true" />
+              )}
             </Link>
           ))}
         </div>
 
         {/* Nav */}
-        <nav className="flex-1 flex flex-col gap-1 overflow-y-auto scrollbar-hide pr-2 -mr-2">
+        <nav aria-label="Main navigation" className="flex-1 flex flex-col gap-1 overflow-y-auto no-scrollbar pr-2 -mr-2">
           {siteConfig.nav.map((item) => (
             <Link
               key={item.path}
               href={item.path}
+              aria-current={isActive(item.path) ? "page" : undefined}
               className={cn(
                 "relative flex items-center px-3 py-2 rounded-xl text-[13px] font-medium transition-all duration-300",
                 isActive(item.path)
@@ -262,7 +293,7 @@ export default function Sidebar() {
                   c.hoverClass
                 )}
               >
-                <c.icon size={16} strokeWidth={1.75} />
+                <c.icon size={16} aria-hidden="true" />
                 {c.name}
               </Link>
             ))}

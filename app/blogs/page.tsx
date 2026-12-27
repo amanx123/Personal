@@ -4,7 +4,7 @@ import Blogs from "./blogs";
 import { getAllBlogs } from "./fetchcontent";
 
 export const metadata: Metadata = {
-  title: "Writing | Aman Agarwal",
+  title: "Writing",
   description:
     "Thoughts on engineering, building startups, and software craft.",
 };

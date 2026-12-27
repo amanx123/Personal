@@ -5,6 +5,11 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { siteConfig } from "@/app/site.config";
+import {
+  featuredGames,
+  gameGenreLabels,
+  gameStatusLabels,
+} from "@/app/games/gamesData";
 
 const ease = [0.22, 1, 0.36, 1] as const;
 
@@ -474,6 +479,92 @@ export default function Home() {
           </div>
         </motion.div>
       </section>
+
+      {/* ── Games ──────────────────────────────────────── */}
+      {siteConfig.features.showGames && (
+      <section className="py-8 border-t border-border/40">
+        <motion.div
+          initial="hidden"
+          whileInView="visible"
+          viewport={{ once: true, margin: "-40px" }}
+          className="grid grid-cols-[80px_1fr] sm:grid-cols-[96px_1fr] gap-x-6"
+        >
+          <motion.span
+            custom={0}
+            variants={fadeUp}
+            className="text-[11px] font-medium text-muted-foreground uppercase tracking-widest pt-0.5"
+          >
+            Games
+          </motion.span>
+
+          <div className="space-y-0.5">
+            {featuredGames.map((game, i) => {
+              const href = game.playUrl ?? "/games";
+              const isExternal = href.startsWith("http");
+
+              return (
+                <motion.div key={game.slug} custom={i + 1} variants={fadeUp}>
+                  <Link
+                    href={href}
+                    {...(isExternal
+                      ? { target: "_blank", rel: "noopener noreferrer" }
+                      : {})}
+                    className="group relative -mx-3 flex items-start justify-between gap-4 px-3 py-3.5 rounded-xl hover:bg-muted/40 transition-all duration-300"
+                  >
+                    <div className="space-y-0.5 min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
+                        <span className="text-sm font-medium text-foreground group-hover:text-foreground transition-colors">
+                          {game.title}
+                        </span>
+                        <span className="inline-flex items-center gap-1 text-[10px] font-medium text-muted-foreground/70 px-1.5 py-0.5 rounded bg-secondary/80 border border-border/30 flex-shrink-0">
+                          {game.status === "live" && (
+                            <span
+                              className="h-1.5 w-1.5 rounded-full bg-emerald-500"
+                              aria-hidden="true"
+                            />
+                          )}
+                          {gameStatusLabels[game.status]}
+                        </span>
+                        <ArrowUpRight
+                          size={12}
+                          aria-hidden="true"
+                          className="text-muted-foreground/60 group-hover:text-foreground group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-300 flex-shrink-0"
+                        />
+                      </div>
+                      <p className="text-[13px] text-muted-foreground leading-relaxed">
+                        {game.description}
+                      </p>
+                    </div>
+                    <div className="flex-shrink-0 flex flex-col items-end gap-1 pt-0.5">
+                      <span className="text-[10px] font-medium text-muted-foreground/50 whitespace-nowrap">
+                        {gameGenreLabels[game.genre]}
+                      </span>
+                      <span className="text-[11px] font-medium text-muted-foreground/40 tabular-nums whitespace-nowrap group-hover:text-muted-foreground/60 transition-colors">
+                        {game.year}
+                      </span>
+                    </div>
+                  </Link>
+                </motion.div>
+              );
+            })}
+
+            <motion.div custom={featuredGames.length + 1} variants={fadeUp}>
+              <Link
+                href="/games"
+                className="group inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors pt-4 pb-1"
+              >
+                All games
+                <ArrowRight
+                  size={12}
+                  aria-hidden="true"
+                  className="transition-transform group-hover:translate-x-0.5"
+                />
+              </Link>
+            </motion.div>
+          </div>
+        </motion.div>
+      </section>
+      )}
 
       {/* ── Research & Deep Tech ─────────────────────────── */}
       {siteConfig.features.showResearch && (
